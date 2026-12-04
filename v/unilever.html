@@ -1074,7 +1074,7 @@ body.ap-painel #appbar .ab-ap{display:none}
     document.body.classList.toggle("ap", on);
     sub.textContent = on ? "Modo apresentação · só os dados " + (KIND === "ind" ? "desta indústria" : "deste cliente") : KIND === "painel" ? "Uso interno · todos os clientes e indústrias" : KIND === "ind" ? "Todos os clientes · só esta indústria" : "Só os dados desta rede";
     ap.innerHTML = on ? lockIco + "Sair" : eyeIco + "Apresentar";
-    ap.setAttribute("aria-label", on ? "Sair do modo apresentação (pede PIN)" : "Entrar no modo apresentação");
+    ap.setAttribute("aria-label", on ? "Sair do modo apresentação" : "Entrar no modo apresentação");
   };
   const setAp = v => { const o = rd(); o.ap = v ? "1" : ""; wr(o); draw(); };
   function pin(done) {
@@ -1089,10 +1089,10 @@ body.ap-painel #appbar .ab-ap{display:none}
     document.addEventListener("keydown", kd);
     box.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.n) push(b.dataset.n); else if (b.dataset.b) { v = v.slice(0, -1); paint(); } else if (b.dataset.c) close(); });
   }
-  ap.addEventListener("click", () => { if (rd().ap === "1") pin(() => setAp(false)); else setAp(true); });
-  // Início sempre visível. Fornecedor volta para a tela da própria indústria; em apresentação pede o PIN.
+  ap.addEventListener("click", () => setAp(rd().ap !== "1"));
+  // Início sempre visível, sem PIN. Fornecedor volta para a tela da própria indústria.
   const goHome = () => { if (document.documentElement.classList.contains("sup")) { location.href = location.pathname; } else { location.href = "../index.html"; } };
-  document.getElementById("abhome").addEventListener("click", () => { if (rd().ap === "1") pin(goHome); else goHome(); });
+  document.getElementById("abhome").addEventListener("click", goHome);
   window.addEventListener("hashchange", draw);
   draw();
 })();
