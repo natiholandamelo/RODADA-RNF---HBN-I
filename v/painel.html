@@ -164,6 +164,7 @@ body.pick #tabs, body.pick main, body.pick .busca, body.pick #foot{display:none!
 body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:none}
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}
+tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
 
 <header>
@@ -784,6 +785,27 @@ function mtRx() {
   el.hidden = !c; if (c) el.innerHTML = mtCard(c);
 }
 
+
+const MO = {};
+function MESBODY(cats, vInd, row, cnm) {
+  if (!vInd) return cats.map(([ck, m]) => row(cnm(ck), m, { media: mean26(m) }, "")).join("");
+  const G = new Map();
+  cats.forEach(([ck, m]) => { const f = ck.split("|")[0]; let g = G.get(f); if (!g) G.set(f, g = { m: new Float64Array(24), c: [] }); g.c.push([ck, m]); for (let i = 0; i < 24; i++) g.m[i] += m[i]; });
+  const cn = ck => { const c = ck.split("|")[1]; return esc(c.startsWith("(") ? "Fora do portfólio" : c.length <= 3 ? c : titleCase(c)); };
+  return [...G.entries()].sort((a, b) => y26(b[1].m) - y26(a[1].m)).map(([f, g]) =>
+    row(`<span class="mtg" aria-hidden="true">${MO[f] ? "▾" : "▸"}</span>${esc(NOMES[f])}<small>${g.c.length} ${g.c.length === 1 ? "categoria" : "categorias"} · toque para ${MO[f] ? "fechar" : "abrir"}</small>`, g.m, { media: mean26(g.m), at: ` data-f="${f}" data-n="${g.c.length}" tabindex="0" role="button" aria-expanded="${!!MO[f]}"` }, "mind") +
+    g.c.map(([ck, m]) => row(cn(ck), m, { media: mean26(m), at: ` data-p="${f}"` }, "mcat" + (MO[f] ? "" : " off"))).join("")).join("");
+}
+function mesTog(tr) {
+  const f = tr.dataset.f; MO[f] = !MO[f]; const n = +tr.dataset.n;
+  tr.setAttribute("aria-expanded", MO[f]);
+  tr.querySelector(".mtg").textContent = MO[f] ? "▾" : "▸";
+  tr.querySelector("small").textContent = `${n} ${n === 1 ? "categoria" : "categorias"} · toque para ${MO[f] ? "fechar" : "abrir"}`;
+  document.querySelectorAll(`#rxmes tr[data-p="${f}"]`).forEach(r => r.classList.toggle("off", !MO[f]));
+}
+document.addEventListener("click", e => { const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) mesTog(tr); });
+document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) { e.preventDefault(); mesTog(tr); } });
+
 function rxRender() { try { mtRx(); } catch (e) {}
   if (!LM) return;
   rxSelects();
@@ -828,7 +850,7 @@ function rxRender() { try { mtRx(); } catch (e) {}
     k("", "Potencial mensal", brl(T.pot), `<span>hoje compra <b>${T.pot ? pct(T.media / T.pot) : "—"}</b> do potencial · faltam <b>${brl(Math.max(0, T.pot - T.media))}</b>/mês</span>`);
   // mês a mês
   const cell = (v, b, i) => i === 11 ? `<td><span class="v">${v ? short(v) : "—"}</span><span class="g na">parcial</span></td>` : (!v && !(b > 0)) ? `<td><span class="z" style="color:var(--ghost);font-weight:700">—</span></td>` : `<td><span class="v">${short(v)}</span>${chip(v, b)}</td>`;
-  const row = (nm, m, x, cls) => `<tr class="${cls}"><td class="nm"><b>${nm}</b></td>${ABR.map((a, i) => cell(m[12 + i], m[i], i)).join("")}<td style="background:var(--chip)"><span class="v">${short(y26(m))}</span>${chip(y26(m), y25(m))}</td><td><span class="v">${short(x.media)}</span></td></tr>`;
+  const row = (nm, m, x, cls) => `<tr class="${cls}"${x.at || ""}><td class="nm"><b>${nm}</b></td>${ABR.map((a, i) => cell(m[12 + i], m[i], i)).join("")}<td style="background:var(--chip)"><span class="v">${short(y26(m))}</span>${chip(y26(m), y25(m))}</td><td><span class="v">${short(x.media)}</span></td></tr>`;
   // categorias nas linhas (segue o chip de indústria escolhido)
   const CT = new Map();
   for (const key in D.m) { const p = key.indexOf("|"), l = +key.slice(0, p); if (!inC[l]) continue; const g = GI[+key.slice(p + 1)]; if (!g || !NOMES[g.forn] || (RX.forn && g.forn !== RX.forn)) continue; const ck = g.forn + "|" + g.cat; let t = CT.get(ck); if (!t) CT.set(ck, t = new Float64Array(24)); const v = D.m[key]; for (let i = 0; i < 24; i++) t[i] += v[i]; }
@@ -837,7 +859,7 @@ function rxRender() { try { mtRx(); } catch (e) {}
   const vInd = Object.keys(NOMES).length > 1 && !RX.forn;
   const cnm = ck => { const [f, c] = ck.split("|"); const cn = c.startsWith("(") ? "Fora do portfólio" : c.length <= 3 ? c : titleCase(c); return `${esc(cn)}${vInd ? `<small>${esc(NOMES[f])}</small>` : ""}`; };
   $("rxmestit").textContent = `MÊS A MÊS POR CATEGORIA · 2026${RX.forn ? " · " + NOMES[RX.forn].toUpperCase() : ""}`;
-  $("rxmes").innerHTML = cats.length ? `<table><thead><tr><th>Categoria</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>${per}</th><th>Média/mês</th></tr></thead><tbody>${cats.map(([ck, m]) => row(cnm(ck), m, { media: mean26(m) }, "")).join("")}${cats.length > 1 ? row("Total", ctm, { media: mean26(ctm) }, "tot") : ""}</tbody></table>` : `<div class="empty" style="padding:16px">Sem compra para esse filtro.</div>`;
+  $("rxmes").innerHTML = cats.length ? `<table><thead><tr><th>${vInd ? "Indústria · categoria" : "Categoria"}</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>${per}</th><th>Média/mês</th></tr></thead><tbody>${MESBODY(cats, vInd, row, cnm)}${cats.length > 1 ? row("Total", ctm, { media: mean26(ctm) }, "tot") : ""}</tbody></table>` : `<div class="empty" style="padding:16px">Sem compra para esse filtro.</div>`;
   // pontos de atenção
   const at = [];
   const queda = IND.filter(x => x.a25 > 0 && x.a26 < x.a25), zero = IND.filter(x => x.a26 <= 0);
