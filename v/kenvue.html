@@ -362,7 +362,7 @@ let IMG = {}, EST = null, NLG = 0;
 let UFS, D, L, S, F, NL, NS, COMP, SKUG, SKUL, REDES, GI;
 const ST = { vm:"res", ufx:{}, nH:30, uu:false, uf:"", forn:"", rede:"", loja:"", div:"", cat:"", fran:"", tipo:"", q:"", port:false, gby:"rede", nS:25, nG:40, nO:40 };
 
-loadData().then(d => { if (!d) return; D = d; boot(); getJ("metas.json").then(m => { MT = m; mtGeral(); mtRx(); }).catch(() => {}); getJ("mk.json").then(m => { if (window.__CIDS) m = Object.assign({}, m, { r: m.r.filter(r => window.__CIDS.has(r[0])) }); MKM = m.meses; MKATE = m.ate; MK = (D.iqc || []).map(() => new Map()); m.r.forEach(r => MK[r[0]].set(r[1], [r[2] / m.meses, r[3] / m.meses])); if (LF && !$("vVz").hidden) vzRender(); }).catch(() => {}); getJ("est.json").then(m => { EST = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); getJ("imgs.json").then(m => { IMG = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); }).catch(() => { $("load").textContent = "Não foi possível carregar a base. Recarregue a página."; });
+loadData().then(d => { if (!d) return; D = d; boot(); window.__GETJ("../dados/kenvue_tm/metas.json.bin").then(m => { MT = m; mtGeral(); mtRx(); }).catch(() => {}); getJ("mk.json").then(m => { if (window.__CIDS) m = Object.assign({}, m, { r: m.r.filter(r => window.__CIDS.has(r[0])) }); MKM = m.meses; MKATE = m.ate; MK = (D.iqc || []).map(() => new Map()); m.r.forEach(r => MK[r[0]].set(r[1], [r[2] / m.meses, r[3] / m.meses])); if (LF && !$("vVz").hidden) vzRender(); }).catch(() => {}); getJ("est.json").then(m => { EST = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); getJ("imgs.json").then(m => { IMG = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); }).catch(() => { $("load").textContent = "Não foi possível carregar a base. Recarregue a página."; });
 
 function boot() {
   L = D.lojas.map(x => ({ cnpj:x[0], rede:x[1], fan:x[2], raz:x[3], cid:x[4], uf:x[5], ativo:x[6], ger:x[7] || "", cd:x[8] || "" }));
@@ -1013,6 +1013,7 @@ body.ap #appbar .ab-home{display:none}
 body.ap #appbar .ab-ap{background:rgba(255,255,255,.12);color:#fff}
 #troca,#picker{display:none!important}
 body.ap-painel #appbar .ab-ap{display:none}
+.sup #appbar .ab-home,.sup #appbar .ab-ap{display:none}
 #pinbox{position:fixed;inset:0;z-index:60;background:rgba(6,12,24,.72);display:grid;place-items:center;padding:16px}
 #pinbox .pb{background:#fff;color:#13284a;border-radius:18px;padding:22px;width:min(340px,100%);display:grid;gap:14px;text-align:center;font-family:"Barlow","Segoe UI",Arial,sans-serif}
 #pinbox h3{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:24px;letter-spacing:.03em}
