@@ -163,7 +163,7 @@ body.pick .picker select{min-width:280px;max-width:100%}
 body.pick #tabs, body.pick main, body.pick .busca, body.pick #foot{display:none!important}
 body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:none}
 .troca{margin-top:10px}
-.mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}
+.mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
 
@@ -772,7 +772,18 @@ function mtList() {
   return `<div class="shead"><div><h2 class="sec disp">METAS DA CASA · DEZEMBRO/26${one ? " · " + esc(NOMES[fs[0]].toUpperCase()) : ""}</h2><div class="secsub">Meta por cliente para a Rodada de ${esc(MT.evento)}${ST.uf ? `, clientes com loja em ${esc(ST.uf)}` : ""}. Mês normal = média de jan–abr e jul–set/26; feiras = média de mai e out/26. Toque no cliente para ver o detalhe no Raio X.</div></div><div class="mtbig"><span>Meta dez/26${one ? " · " + esc(NOMES[fs[0]]) : " · casa HB1"}</span><b class="disp">${mtK(P[3])}</b><small>${mtX(P[3], P[1])} o mês normal · ${mtX(P[3], P[2])} a média das feiras${pes}</small></div></div>
   <div class="tbox rol"><table><thead><tr><th>Cliente</th><th>Meta dez/26</th>${one ? "" : fs.map(f => `<th>${esc(NOMES[f])}</th>`).join("")}<th>Mês normal 26</th><th>Média feiras</th><th>Meta ÷ normal</th></tr></thead><tbody>${cs.map(c => { const M = mtSum(c.meta, fs), N = mtSum(c.normal, fs), Fe = mtSum(c.feiras, fs); return `<tr><td class="nm"><button type="button" class="lk" data-rx="rede" data-v="${esc(c.redes[0])}">${esc(c.nome)}</button><small>${esc(c.cod)} · ${esc(c.ger)}</small></td><td><span class="v" style="color:var(--orange-ink)">${mtK(M)}</span></td>${one ? "" : fs.map(f => `<td>${Math.round(c.meta[f] / 1000).toLocaleString("pt-BR")}</td>`).join("")}<td>${mtK(N)}</td><td>${mtK(Fe)}</td><td><b>${mtX(M, N)}</b></td></tr>`; }).join("")}</tbody></table></div>`;
 }
+function mtUf() {
+  // cartão de meta ao lado das UFs, na visão do cliente (aparece também no modo apresentação)
+  const g = document.querySelector("#ufres .ufgrid"); if (!g) return;
+  let el = $("mtuf"); const c = MT && MREDE ? mtCli(MREDE) : null;
+  if (!c) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "mtuf"; el.className = "mtuf"; g.appendChild(el); }
+  const fs = mtFS().sort((a, b) => (c.meta[b] || 0) - (c.meta[a] || 0)), M = mtSum(c.meta, fs);
+  const conj = c.redes.length > 1 ? `<small class="cj">Meta conjunta: ${c.redes.map(r => esc(redeNome(r))).join(" + ")}</small>` : "";
+  el.innerHTML = `<div class="mh"><span>Meta dez/26</span><b>${mtK(M)}</b></div><ul>${fs.map(f => `<li><span>${esc(NOMES[f])}</span><b>${mtK(c.meta[f] || 0)}</b></li>`).join("")}</ul>${conj}`;
+}
 function mtGeral() {
+  try { mtUf(); } catch (e) {}
   const el = $("mtgeral"); if (!el) return;
   if (!MT) { el.hidden = true; return; }
   const r = MREDE || ST.rede, c = r ? mtCli(r) : null;
