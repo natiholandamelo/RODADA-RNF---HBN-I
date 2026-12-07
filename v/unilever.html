@@ -164,6 +164,7 @@ body.pick #tabs, body.pick main, body.pick .busca, body.pick #foot{display:none!
 body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:none}
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
+th .so{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}th .so i{font-style:normal;color:var(--orange-ink);font-size:12px;opacity:.45}th .so.on i{opacity:1}th .so:focus-visible{outline:3px solid var(--orange-ink);outline-offset:2px}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
 
@@ -922,6 +923,24 @@ function mmLoad() {
   }).catch(() => { MMP = null; const t = $("vzmm"); if (t) t.textContent = "Não foi possível carregar o mês a mês. Tente de novo."; });
   return MMP;
 }
+
+const VZS = { k: "", d: -1 };
+function VZTH(k, lab) {
+  const on = VZS.k === k, ar = on ? (VZS.d > 0 ? (k === "nome" ? "A→Z" : "↑") : (k === "nome" ? "Z→A" : "↓")) : "⇅";
+  return `<th aria-sort="${on ? (VZS.d > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="so${on ? " on" : ""}" data-vzs="${k}">${lab}<i aria-hidden="true">${ar}</i></button></th>`;
+}
+function VZSORT(rows) {
+  if (!VZS.k) return rows;
+  const k = VZS.k, d = VZS.d;
+  return rows.sort(k === "nome" ? (a, b) => d * S[a.s].nome.localeCompare(S[b.s].nome, "pt-BR") : (a, b) => d * ((a[k] || 0) - (b[k] || 0)) || S[a.s].nome.localeCompare(S[b.s].nome, "pt-BR"));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button[data-vzs]"); if (!b) return;
+  const k = b.dataset.vzs;
+  if (VZS.k === k) VZS.d = -VZS.d; else { VZS.k = k; VZS.d = k === "nome" ? 1 : -1; }
+  vzRender();
+});
+
 function vzMes(rows, scope, me, cityIdx, cityMk) {
   if (!MMD) { mmLoad(); return `<div class="empty" id="vzmm" style="padding:16px">Carregando o mês a mês…</div>`; }
   const un = v => (v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString("pt-BR");
@@ -939,7 +958,7 @@ function vzMes(rows, scope, me, cityIdx, cityMk) {
     return `<tr><td class="nm"><b>${ix + 1}. ${esc(x.nome)}</b><small>EAN ${esc(x.ean)} · ${esc(NOMES[x.forn] || x.forn)}${x.cod ? " · cód " + esc(x.cod) : ""}</small></td>${c.map((v, i) => cell(v, ck[i], k[i], i)).join("")}</tr>`;
   }).join("");
   const tot = rows.length > 1 ? `<tr class="tot"><td class="nm"><b>Total dos ${rows.length} SKUs</b></td>${T.c.map((v, i) => cell(v, T.ck[i], T.k[i], i)).join("")}</tr>` : "";
-  return `<table><thead><tr><th>SKU</th>${ABR.slice(0, COMP).map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>${tot}${body}</tbody></table>`;
+  return `<table><thead><tr>${VZTH("nome", "SKU")}${ABR.slice(0, COMP).map(a => `<th>${a}</th>`).join("")}</tr></thead><tbody>${tot}${body}</tbody></table>`;
 }
 const VZ = { vm:"med", uf:"", cid:"", rede:MREDE, loja:"", forn:"", q:"", n:50 };
 let LF, IQ, LCI, MK = null, MKM = 10, MKATE = "";
@@ -1011,6 +1030,7 @@ function vzRender() {
   const mkMe = me >= 0 && byCity.get(LCI[me]) ? byCity.get(LCI[me]).mk : 0;
   const kp = `<section class="kpis">${MK && cityMk.length ? k("main", `Mercado IQVIA · ${esc(lugar)}`, un(MKt) + " un", `<span>por mês, ${mkPer}, todas as farmácias${mkCob}</span>`) + k("", `Share ${esc(nomeC)} no mercado`, shr(RrMk, MKt), `<span>compra do ${VZ.rede ? "cliente" : "recorte"} ÷ mercado IQVIA nas cidades com dado (estimado)</span>`) : k("", "Mercado IQVIA", "—", `<span>a IQVIA não abre ${nC > 1 ? "essas cidades" : "esta cidade"} (vem agrupada em "Outros" da UF)</span>`)}${k("", esc(nomeC), un(Rr) + " un", `<span>compra por mês, ${per}, estimada · ${nL} ${nL > 1 ? "lojas" : "loja"}</span>`)}${me >= 0 ? k("", esc(titleCase(L[me].fan)), mkMe ? shr(My, mkMe) : un(My) + " un", mkMe ? `<span>do mercado IQVIA em ${esc(titleCase(L[me].cid))} · compra <b>${un(My)} un</b>/mês</span>` : `<span>compra por mês, ${per}, estimada</span>`) : ""}${cityMk.length ? k("", "Top 50 sem compra", String(gap), `<span>dos 50 SKUs que o mercado IQVIA mais vende ${nC > 1 ? "nessas cidades" : "na cidade"}, ${gapTxt}</span>`) : ""}</section>`;
   const cityTab = nC > 1 ? `<section class="card"><h2 class="sec disp">${esc(nomeC.toUpperCase())} POR CIDADE</h2><div class="secsub">Só as cidades onde ${VZ.rede ? "o cliente" : "o recorte"} tem loja. Unidades por mês, ${per}.</div><div class="tbox"><table><thead><tr><th>Cidade</th>${MK ? "<th>Mercado IQVIA/mês</th>" : ""}<th>${esc(nomeC)}/mês</th>${MK ? "<th>% mercado</th>" : ""}</tr></thead><tbody>${[...byCity.entries()].sort((a, b) => b[1].r - a[1].r).map(([c, o]) => `<tr><td class="nm"><b>${esc(cityName.get(c))}</b><small>${o.n} ${o.n > 1 ? "lojas" : "loja"}</small></td>${MK ? `<td><span class="v">${o.mk ? un(o.mk) + " un" : "sem dado"}</span></td>` : ""}<td><span class="v">${un(o.r)} un</span></td>${MK ? `<td><span class="v">${o.mk ? shr(o.r, o.mk) : "—"}</span></td>` : ""}</tr>`).join("")}</tbody></table></div></section>` : "";
+  VZSORT(rows);
   const mx = Math.max(...rows.map(r => r.mk), 1);
   const body = rows.slice(0, lim).map((r, ix) => {
     const x = S[r.s];
@@ -1022,7 +1042,7 @@ function vzRender() {
       ${me >= 0 ? `<td><span class="v">${r.my ? un(r.my) + " un" : "—"}</span>${tag}</td>` : ""}</tr>`;
   }).join("");
   $("vzbody").innerHTML = kp + cityTab + `<section class="card"><div class="shead"><div><h2 class="sec disp">${VZ.forn ? esc(NOMES[VZ.forn].toUpperCase()) + " · " : ""}${esc(nomeC.toUpperCase())} × MERCADO IQVIA · ${esc(lugar.toUpperCase())}</h2><div class="secsub">${VZ.forn ? `Todos os ${rows.length} SKUs do portfólio ${NOMES[VZ.forn]}, do mais vendido para o menos vendido por ${ordem}${cityMk.length ? " (sem dado IQVIA, vale a compra do cliente)" : ""}. ` : `Ordenado pelo que ${ordem} mais ${cityMk.length ? "vende (sem dado IQVIA, vale a compra do cliente)" : "compra"}. Escolha a indústria para ver todos os SKUs dela. `}Médias mensais de ${per}. Cliente e loja = unidades estimadas (R$ ÷ preço do CD), por isso o % do mercado pode passar de 100% em alguns itens.${MK ? ` Mercado IQVIA = unidades vendidas por todas as farmácias, média de ${mkPer}; a IQVIA não abre algumas cidades (agrupa em "Outros"), e nelas o mercado fica sem dado.` : ""}${VZ.vm === "mes" ? ` <b>Mês a mês:</b> em cada mês, o número grande é a compra ${me >= 0 ? "da loja" : VZ.rede ? "do cliente" : "das lojas RNF"} (un estimadas)${MK ? `; embaixo, o mercado IQVIA ${me >= 0 ? "da cidade da loja" : nC > 1 ? "nessas cidades" : "na cidade"} e a participação (Part.) no mercado, que só conta as lojas em cidades com dado IQVIA. A primeira linha soma os SKUs da lista` : ""}.` : ""}</div></div><div class="seg" id="vzvm" role="group" aria-label="Formato"><button type="button" data-vzm="med" aria-pressed="${VZ.vm !== "mes"}">Média mês</button><button type="button" data-vzm="mes" aria-pressed="${VZ.vm === "mes"}">Mês a mês</button></div></div>
-    <div class="tbox rol">${!rows.length ? `<div class="empty" style="padding:16px">Sem dados para esse filtro.</div>` : VZ.vm === "mes" ? vzMes(rows.slice(0, lim), scope, me, cityIdx, cityMk) : `<table><thead><tr><th>SKU</th>${MK ? "<th>Mercado IQVIA/mês</th>" : ""}<th>${esc(nomeC)}/mês</th>${me >= 0 ? `<th>Esta loja/mês</th>` : ""}</tr></thead><tbody>${body}</tbody></table>`}</div></section>`;
+    <div class="tbox rol">${!rows.length ? `<div class="empty" style="padding:16px">Sem dados para esse filtro.</div>` : VZ.vm === "mes" ? vzMes(rows.slice(0, lim), scope, me, cityIdx, cityMk) : `<table><thead><tr>${VZTH("nome", "SKU")}${MK ? VZTH("mk", "Mercado IQVIA/mês") : ""}${VZTH("r", esc(nomeC) + "/mês")}${me >= 0 ? VZTH("my", "Esta loja/mês") : ""}</tr></thead><tbody>${body}</tbody></table>`}</div></section>`;
   $("vzmore").innerHTML = rows.length > lim ? `<span>Mostrando ${lim} de ${rows.length}</span><button class="btn" type="button">Mostrar mais</button>` : "";
 }
 
