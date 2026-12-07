@@ -1065,11 +1065,11 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 #appbar .ab-t small{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #appbar button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 #appbar .ab-home{background:rgba(255,255,255,.12);color:#fff}
-#appbar .ab-ap{background:#f2862a;color:#13284a}
+#appbar .ab-ap{background:rgba(255,255,255,.12);color:#fff;text-align:left}#appbar .ab-ap .st{display:grid;line-height:1.1}#appbar .ab-ap .st small{font-size:11px;font-weight:600;opacity:.85}#appbar .ab-ap .st b{font-size:15px;letter-spacing:.04em}
 #appbar button:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
 #appbar svg{width:20px;height:20px;flex:none}
 body.ap #appbar{background:#0b1426}
-body.ap #appbar .ab-ap{background:rgba(255,255,255,.12);color:#fff}
+body.ap #appbar .ab-ap{background:#f2862a;color:#13284a}
 #troca,#picker{display:none!important}
 body.ap-painel #appbar .ab-ap{display:none}
 .sup #appbar .ab-ap{display:none}
@@ -1111,8 +1111,8 @@ body.ap-painel #appbar .ab-ap{display:none}
     const on = rd().ap === "1";
     document.body.classList.toggle("ap", on);
     sub.textContent = on ? "Modo apresentação · só os dados " + (KIND === "ind" ? "desta indústria" : "deste cliente") : KIND === "painel" ? "Uso interno · todos os clientes e indústrias" : KIND === "ind" ? "Todos os clientes · só esta indústria" : "Só os dados desta rede";
-    ap.innerHTML = on ? lockIco + "Sair" : eyeIco + "Apresentar";
-    ap.setAttribute("aria-label", on ? "Sair do modo apresentação" : "Entrar no modo apresentação");
+    ap.innerHTML = eyeIco + `<span class="st"><small>Modo apresentação</small><b>${on ? "LIGADO" : "DESLIGADO"}</b></span>`;
+    ap.setAttribute("aria-label", on ? "Modo apresentação ligado. Toque para desligar" : "Modo apresentação desligado. Toque para ligar");
   };
   const setAp = v => { const o = rd(); o.ap = v ? "1" : ""; wr(o); draw(); };
   function pin(done) {
