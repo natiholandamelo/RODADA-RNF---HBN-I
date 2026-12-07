@@ -918,7 +918,7 @@ function pdTot() {
 }
 async function pdEnvia() {
   if (!PDURL) return; const sal = PDLS.get("rnf_ped", []); let mud = false;
-  for (const o of sal) { if (o.env) continue; try { await fetch(PDURL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }); o.env = Date.now(); mud = true; } catch (e) { break; } }
+  for (const o of sal) { if (o.env) continue; try { const r = await fetch(PDURL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }); const t = r.ok ? await r.text() : ""; if (!/gravado|repetido/.test(t)) break; o.env = Date.now(); mud = true; } catch (e) { break; } }
   if (mud) { PDLS.set("rnf_ped", sal); if (document.body.classList.contains("pdmode")) pdRender(PD.ids); }
 }
 function pdExporta() {
