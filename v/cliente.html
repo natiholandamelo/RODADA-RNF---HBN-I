@@ -187,7 +187,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
   <button type="button" role="tab" data-v="vGeral" aria-selected="true">Visão geral</button>
   <button type="button" role="tab" data-v="vRx" aria-selected="false">Raio X do cliente</button>
   <button type="button" role="tab" data-v="vVz" aria-selected="false">Performance de mercado</button>
-  <button type="button" role="tab" data-v="vDs" aria-selected="false">Descontos</button>
+  <button type="button" role="tab" data-v="vDs" aria-selected="false">Histórico compra com % de desconto</button>
   <button type="button" role="tab" data-v="vPd" aria-selected="false">Pedido</button>
 </nav>
 <main class="wrap" id="vGeral">
@@ -857,7 +857,7 @@ function dsRender(ids) {
   const fs = DS.forns.filter(F => !RX.forn || F === RX.forn);
   const falta = Object.keys(NOMES).filter(f => !DS.forns.includes(f)).map(f => NOMES[f]);
   el.hidden = false;
-  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DESCONTO POR PRODUTO · 2026</h2><div class="secsub">Desconto médio do mês = (investimento da indústria + do distribuidor) ÷ valor bruto, somando as compras do mês (média ponderada pelo valor). Em cada mês: quantidade comprada (un), % de desconto e preço unitário com desconto. Na linha de total, no lugar do preço, vai o valor bruto. Dez/26 ainda parcial.${falta.length ? ` Ainda sem base de descontos: ${falta.join(", ")}.` : ""}</div></div></div>` + fs.map(one).join("");
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">HISTÓRICO DE COMPRA COM % DE DESCONTO · 2026</h2><div class="secsub">Desconto médio do mês = (investimento da indústria + do distribuidor) ÷ valor bruto, somando as compras do mês (média ponderada pelo valor). Em cada mês: quantidade comprada (un), % de desconto e preço unitário com desconto. Na linha de total, no lugar do preço, vai o valor bruto. Dez/26 ainda parcial.${falta.length ? ` Ainda sem base de descontos: ${falta.join(", ")}.` : ""}</div></div></div>` + fs.map(one).join("");
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button[data-dsall]"); if (b) { DSALL[b.dataset.dsall] = !DSALL[b.dataset.dsall]; dsRender(DSIDS); } });
 // ===== Aba Pedido: digitação de pedidos por cliente e indústria — injetado pelo build_app.py =====
