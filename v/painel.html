@@ -165,7 +165,7 @@ body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:non
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
 #rxdesc .dsk{margin:12px 0}#rxdesc .dsind{margin:22px 0 0;font-size:24px;letter-spacing:.03em;color:var(--fg);border-top:3px solid var(--orange);padding-top:12px}#rxdesc td small.dsr{color:var(--orange-ink);font-weight:700}#rxdesc td small.dsq{font-weight:700;color:var(--fg)}#rxdesc td small.dsp{color:var(--fg)}#rxdesc .more{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--muted)}body.ap #rxdesc{display:none!important}
-body:not(.dsmode) #rxdesc,body.dsmode #vRx>section:not(.faixa):not(#rxhead):not(#rxdesc),body.dsmode #rxinds,body.dsmode #vRx>details{display:none!important}body.ap #tabs button[data-v="vDs"]{display:none}body.ap.dsmode #vRx::after{content:"Os descontos ficam escondidos no modo apresentação.";display:block;padding:24px;text-align:center;color:var(--muted)}
+body:not(.dsmode) #rxdesc,body.dsmode #vRx>section:not(.faixa):not(#rxhead):not(#rxdesc),body.dsmode #rxinds,body.dsmode #vRx>details{display:none!important}body:not(.pdmode) #rxped,body.pdmode #vRx>section:not(.faixa):not(#rxhead):not(#rxped),body.pdmode #rxinds,body.pdmode #vRx>details,body.pdmode #rxforn{display:none!important}#rxped .pdf{margin:6px 0 10px}#rxped .pdbusca{width:100%;max-width:420px;margin-bottom:10px}#rxped input.pdq{width:84px;font:inherit;font-size:16px;font-weight:700;padding:8px;border:2px solid var(--line);border-radius:8px;text-align:right}#rxped input.pdq:focus{border-color:var(--orange);outline:none}#rxped .pdfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--card);border:2px solid var(--navy);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px;z-index:5}#rxped .pdtot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}#rxped .pdtot b{font-size:22px;color:var(--orange-ink);margin-left:auto}#rxped .pdfoot label{display:grid;gap:2px;font-size:13px;color:var(--muted)}#rxped .pdbt{display:flex;gap:8px;flex-wrap:wrap}#rxped .pdsave{background:var(--orange);color:#13284a;border-color:var(--orange)}#pdmsg{font-weight:700;color:var(--orange-ink)}body.ap #tabs button[data-v="vDs"]{display:none}body.ap.dsmode #vRx::after{content:"Os descontos ficam escondidos no modo apresentação.";display:block;padding:24px;text-align:center;color:var(--muted)}
 th .so{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}th .so i{font-style:normal;color:var(--orange-ink);font-size:12px;opacity:.45}th .so.on i{opacity:1}th .so:focus-visible{outline:3px solid var(--orange-ink);outline-offset:2px}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
@@ -188,6 +188,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
   <button type="button" role="tab" data-v="vRx" aria-selected="false">Raio X do cliente</button>
   <button type="button" role="tab" data-v="vVz" aria-selected="false">Performance de mercado</button>
   <button type="button" role="tab" data-v="vDs" aria-selected="false">Descontos</button>
+  <button type="button" role="tab" data-v="vPd" aria-selected="false">Pedido</button>
 </nav>
 <main class="wrap" id="vGeral">
   <section class="ufres" id="ufres" aria-label="Clientes por UF"></section>
@@ -281,6 +282,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
     <div class="tbox rol" id="rxmes"></div>
   </section>
   <section class="card" id="rxdesc" hidden></section>
+  <section class="card" id="rxped" hidden></section>
   <section class="card" id="rxatt"></section>
   <div id="rxinds" style="display:grid;gap:16px"></div>
   <details class="card regra">
@@ -739,16 +741,16 @@ function rxBoot() {
     if (b) { const v = b.dataset.v; if (b.dataset.rx === "rede") { RX.rede = v; RX.loja = ""; RX.uf = ""; } else { RX.loja = v; RX.rede = L[+v].rede; RX.uf = ""; } tab("vRx"); return; }
     const t = e.target.closest("button[data-all]"); if (t) { RX.open[t.dataset.all] = !RX.open[t.dataset.all]; rxRender(); }
   });
-  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "desc") tab("vDs"); else if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
+  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "desc") tab("vDs"); else if (ab === "pedido") tab("vPd"); else if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
   rxRender();
 }
 function tab(v) {
-  const dsT = v === "vDs"; document.body.classList.toggle("dsmode", dsT); if (dsT) { v = "vRx"; RX.forn = ""; }
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === (dsT ? "vDs" : v))));
+  const v0 = v, dsT = v === "vDs", pdT = v === "vPd"; document.body.classList.toggle("dsmode", dsT); document.body.classList.toggle("pdmode", pdT); if (dsT || pdT) { v = "vRx"; RX.forn = ""; }
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === v0)));
   $("vGeral").hidden = v !== "vGeral"; $("vRx").hidden = v !== "vRx"; $("vVz").hidden = v !== "vVz";
   if (v === "vRx") rxRender();
   if (v === "vVz") vzRender();
-  try { window.__APPTAB && window.__APPTAB(dsT ? "desc" : v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
+  try { window.__APPTAB && window.__APPTAB(dsT ? "desc" : pdT ? "pedido" : v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
   window.scrollTo({ top: 0 });
 }
 function rxSelects() {
@@ -826,7 +828,7 @@ document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== "
 // ===== Descontos por indústria (aba Descontos) — injetado pelo build_app.py =====
 let DS = null, DSL = false, DSALL = {}, DSIDS = [];
 const dsP = (d, b) => b > 0 ? (d / b * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%" : "—";
-function dsLoad() { if (DSL) return; DSL = true; getJ("desc.json").then(d => { DS = d; dsRender(DSIDS); }).catch(() => { const el = $("rxdesc"); if (el) el.hidden = true; }); }
+function dsLoad() { if (DSL) return; DSL = true; getJ("desc.json").then(d => { DS = d; dsRender(DSIDS); if (document.body.classList.contains("pdmode") && typeof pdRender === "function") pdRender(PD.ids); }).catch(() => { const el = $("rxdesc"); if (el) el.hidden = true; }); }
 function dsRender(ids) {
   DSIDS = ids; const el = $("rxdesc"); if (!el) return;
   if (!ids || !ids.length) { el.hidden = true; return; }
@@ -857,6 +859,106 @@ function dsRender(ids) {
   el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DESCONTO POR PRODUTO · 2026</h2><div class="secsub">Desconto médio do mês = (investimento da indústria + do distribuidor) ÷ valor bruto, somando as compras do mês (média ponderada pelo valor). Em cada mês: quantidade comprada (un), % de desconto e preço unitário com desconto. Na linha de total, no lugar do preço, vai o valor bruto. Dez/26 ainda parcial.${falta.length ? ` Ainda sem base de descontos: ${falta.join(", ")}.` : ""}</div></div></div>` + fs.map(one).join("");
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button[data-dsall]"); if (b) { DSALL[b.dataset.dsall] = !DSALL[b.dataset.dsall]; dsRender(DSIDS); } });
+// ===== Aba Pedido: digitação de pedidos por cliente e indústria — injetado pelo build_app.py =====
+const PDURL = ""; // endereço que recebe os pedidos (Apps Script da planilha); vazio = só salva no aparelho
+const PDLS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const PD = { forn: "", q: "", n: 60, ids: [], dr: PDLS.get("rnf_ped_rasc", {}) };
+const pdR = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pdCli = ids => RX.loja !== "" ? { tipo: "loja", rede: L[+RX.loja].rede, cnpj: L[+RX.loja].cnpj, nome: titleCase(L[+RX.loja].fan) + " · " + titleCase(L[+RX.loja].cid) + "/" + L[+RX.loja].uf } : RX.rede ? { tipo: "rede", rede: RX.rede, cnpj: "", nome: redeNome(RX.rede) + " (rede toda, " + ids.length + " lojas)" } : null;
+const pdKey = c => (c.cnpj || c.rede) + "|" + PD.forn;
+// preço: tabela da rodada (quando chegar) ou preço bruto médio 2026 da base de descontos, sem desconto
+function pdPreco(s) {
+  const t = DS && DS.tab && DS.tab[S[s].ean];
+  if (t) return { br: t[0], ds: t[1], prov: false };
+  const p = DS && DS.pr && DS.pr[s];
+  return p ? { br: p, ds: 0, prov: true } : null;
+}
+function pdRender(ids) {
+  PD.ids = ids; const el = $("rxped"); if (!el) return;
+  const c = pdCli(ids);
+  if (!c) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:20px">Escolha o cliente (rede ou loja) na faixa laranja acima para digitar o pedido.</div>`; return; }
+  if (!DS) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:16px">Carregando a tabela de preços…</div>`; dsLoad(); return; }
+  if (!PD.forn) PD.forn = Object.keys(NOMES)[0];
+  const dr = PD.dr[pdKey(c)] || {};
+  // produtos do portfólio da indústria; primeiro os que o cliente mais compra
+  const inC = new Set(ids), cmp = {};
+  for (const r of F) if (inC.has(r[0])) cmp[r[1]] = (cmp[r[1]] || 0) + r[3];
+  const q = norm(PD.q || "");
+  const its = S.map((x, s) => s).filter(s => S[s].forn === PD.forn && (S[s].port || dr[s]) && (!q || S[s].key.includes(q)))
+    .sort((a, b) => (dr[b] ? 1 : 0) - (dr[a] ? 1 : 0) || (cmp[b] || 0) - (cmp[a] || 0) || SKUL[b] - SKUL[a]);
+  const prov = its.some(s => { const p = pdPreco(s); return p && p.prov; });
+  const row = s => { const x = S[s], p = pdPreco(s), qt = dr[s] || "";
+    const liq = p ? p.br * (1 - p.ds / 100) : 0;
+    return `<tr data-s="${s}"><td class="nm"><b>${esc(x.nome)}</b><small>EAN ${esc(x.ean)} · ${esc(titleCase(x.cat))}${x.cod ? " · cód " + esc(x.cod) : ""}${cmp[s] > 0 ? " · cliente comprou em 2026" : ""}</small></td>
+      <td>${p ? pdR(p.br) : "—"}</td><td>${p ? p.ds.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—"}</td><td><b>${p ? pdR(liq) : "—"}</b></td>
+      <td><input class="pdq" type="number" inputmode="numeric" min="0" step="1" value="${qt}" aria-label="Quantidade de ${esc(x.nome)}"></td><td class="pdst">${qt && p ? pdR(liq * qt) : ""}</td></tr>`; };
+  const lim = Math.min(its.length, PD.n);
+  const sal = PDLS.get("rnf_ped", []);
+  el.hidden = false;
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${prov ? " <b>Preço provisório:</b> enquanto a tabela da rodada não chega, aparece o preço bruto médio de 2026, sem desconto." : ""}</div></div></div>
+    <div class="fchips pdf">${Object.keys(NOMES).map(f => `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div>
+    <input class="ctl pdbusca" id="pdq" type="search" placeholder="Buscar produto, EAN ou código" value="${esc(PD.q)}" aria-label="Buscar produto">
+    <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço bruto</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
+    ${its.length > lim ? `<div class="more"><span>Mostrando ${lim} de ${its.length}</span><button type="button" class="btn" id="pdmais">Mostrar mais</button></div>` : ""}
+    <div class="pdfoot"><div class="pdtot" id="pdtot"></div>
+      <label>Vendedor <input class="ctl" id="pdvend" value="${esc(PDLS.get("rnf_vend", ""))}" placeholder="Seu nome"></label>
+      <label>Observação <input class="ctl" id="pdobs" placeholder="Prazo, condição, entrega…"></label>
+      <div class="pdbt"><button type="button" class="btn" id="pdlimpa">Limpar</button><button type="button" class="btn pdsave" id="pdsalva">Salvar pedido</button></div><div id="pdmsg" aria-live="polite"></div></div>
+    <h3 class="dsind disp">PEDIDOS SALVOS NESTE APARELHO (${sal.length})</h3>
+    ${sal.length ? `<div class="tbox"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Indústria</th><th>Itens</th><th>Total</th><th>Situação</th></tr></thead><tbody>${sal.slice().reverse().map(o => `<tr><td>${new Date(o.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td><td class="nm"><b>${esc(o.cliente)}</b><small>${esc(o.vendedor || "")}</small></td><td>${esc(NOMES[o.forn] || o.forn)}</td><td>${o.itens.reduce((t, i) => t + i.qtd, 0)} un</td><td><b>${pdR(o.total)}</b></td><td>${o.env ? "✓ enviado" : PDURL ? "aguardando internet" : "salvo no aparelho"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty" style="padding:12px 0">Nenhum pedido salvo ainda.</div>`}
+    <div class="pdbt" style="margin-top:10px"><button type="button" class="btn" id="pdexp">Exportar Excel (todos os pedidos)</button>${PDURL ? `<button type="button" class="btn" id="pdenv">Enviar pendentes</button>` : ""}</div>`;
+  pdTot();
+}
+function pdTot() {
+  const c = pdCli(PD.ids); if (!c) return; const dr = PD.dr[pdKey(c)] || {};
+  let un = 0, br = 0, lq = 0, n = 0;
+  for (const s in dr) { const p = pdPreco(+s), q = dr[s]; if (!q) continue; n++; un += q; if (p) { br += p.br * q; lq += p.br * (1 - p.ds / 100) * q; } }
+  const t = $("pdtot"); if (t) t.innerHTML = `<span>${n} ${n === 1 ? "produto" : "produtos"} · ${un.toLocaleString("pt-BR")} un</span><span>Bruto ${pdR(br)} · desconto ${pdR(br - lq)}</span><b>Total ${pdR(lq)}</b>`;
+}
+async function pdEnvia() {
+  if (!PDURL) return; const sal = PDLS.get("rnf_ped", []); let mud = false;
+  for (const o of sal) { if (o.env) continue; try { await fetch(PDURL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }); o.env = Date.now(); mud = true; } catch (e) { break; } }
+  if (mud) { PDLS.set("rnf_ped", sal); if (document.body.classList.contains("pdmode")) pdRender(PD.ids); }
+}
+function pdExporta() {
+  const sal = PDLS.get("rnf_ped", []); if (!sal.length) return;
+  const n = v => String(v.toFixed(2)).replace(".", ","), cs = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lin = [["Pedido", "Data", "Vendedor", "Cliente", "Rede", "CNPJ", "Indústria", "EAN", "Produto", "Qtd", "Preço bruto", "Desconto %", "Preço c/ desconto", "Total", "Observação"].join(";")];
+  sal.forEach(o => o.itens.forEach(i => lin.push([o.id, new Date(o.ts).toLocaleString("pt-BR"), o.vendedor, o.cliente, o.rede, o.cnpj, NOMES[o.forn] || o.forn, i.ean, i.nome, i.qtd, n(i.br), n(i.ds), n(i.liq), n(i.liq * i.qtd), o.obs].map(cs).join(";"))));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "pedidos_rodada_rnf_" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.closest || !t.closest("#rxped")) return;
+  if (t.id === "pdq") { PD.q = t.value; PD.n = 60; clearTimeout(PD.tq); PD.tq = setTimeout(() => { pdRender(PD.ids); const i = $("pdq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); return; }
+  if (t.id === "pdvend") { PDLS.set("rnf_vend", t.value.trim()); return; }
+  if (t.classList.contains("pdq")) {
+    const c = pdCli(PD.ids), k = pdKey(c), s = +t.closest("tr").dataset.s, q = Math.max(0, Math.floor(+t.value || 0));
+    const dr = PD.dr[k] || (PD.dr[k] = {}); if (q) dr[s] = q; else delete dr[s]; PDLS.set("rnf_ped_rasc", PD.dr);
+    const p = pdPreco(s); t.closest("tr").querySelector(".pdst").textContent = q && p ? pdR(p.br * (1 - p.ds / 100) * q) : ""; pdTot();
+  }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#rxped button"); if (!b) return;
+  if (b.dataset.pdf) { PD.forn = b.dataset.pdf; PD.q = ""; PD.n = 60; pdRender(PD.ids); return; }
+  if (b.id === "pdmais") { PD.n += 100; pdRender(PD.ids); return; }
+  if (b.id === "pdexp") { pdExporta(); return; }
+  if (b.id === "pdenv") { pdEnvia(); return; }
+  const c = pdCli(PD.ids), k = pdKey(c);
+  if (b.id === "pdlimpa") { delete PD.dr[k]; PDLS.set("rnf_ped_rasc", PD.dr); pdRender(PD.ids); return; }
+  if (b.id === "pdsalva") {
+    const dr = PD.dr[k] || {}, m = $("pdmsg"), vend = ($("pdvend").value || "").trim();
+    const itens = Object.keys(dr).filter(s => dr[s] > 0).map(s => { const p = pdPreco(+s) || { br: 0, ds: 0 }; return { ean: S[+s].ean, nome: S[+s].nome, cod: S[+s].cod || "", qtd: dr[s], br: p.br, ds: p.ds, liq: p.br * (1 - p.ds / 100) }; });
+    if (!itens.length) { m.textContent = "Digite a quantidade de pelo menos um produto."; return; }
+    if (!vend) { m.textContent = "Coloque o seu nome no campo Vendedor."; $("pdvend").focus(); return; }
+    const o = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), vendedor: vend, cliente: c.nome, rede: c.rede, cnpj: c.cnpj, forn: PD.forn, obs: ($("pdobs").value || "").trim(), itens, total: itens.reduce((t, i) => t + i.liq * i.qtd, 0) };
+    const sal = PDLS.get("rnf_ped", []); sal.push(o); PDLS.set("rnf_ped", sal);
+    delete PD.dr[k]; PDLS.set("rnf_ped_rasc", PD.dr); pdRender(PD.ids);
+    const m2 = $("pdmsg"); if (m2) m2.textContent = `✓ Pedido salvo: ${NOMES[o.forn]} · ${pdR(o.total)}.${PDURL ? " Enviando…" : ""}`;
+    pdEnvia();
+  }
+});
+window.addEventListener("online", pdEnvia); setTimeout(pdEnvia, 3000);
 
 function rxRender() { try { mtRx(); } catch (e) {}
   if (!LM) return;
@@ -913,6 +1015,7 @@ function rxRender() { try { mtRx(); } catch (e) {}
   $("rxmestit").textContent = `MÊS A MÊS POR CATEGORIA · 2026${RX.forn ? " · " + NOMES[RX.forn].toUpperCase() : ""}`;
   $("rxmes").innerHTML = cats.length ? `<table><thead><tr><th>${vInd ? "Indústria · categoria" : "Categoria"}</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>${per}</th><th>Média/mês</th></tr></thead><tbody>${MESBODY(cats, vInd, row, cnm)}${cats.length > 1 ? row("Total", ctm, { media: mean26(ctm) }, "tot") : ""}</tbody></table>` : `<div class="empty" style="padding:16px">Sem compra para esse filtro.</div>`;
   try { dsRender(ids); } catch (e) { console.error(e); }
+  try { if (document.body.classList.contains("pdmode")) pdRender(ids); } catch (e) { console.error(e); }
   // pontos de atenção
   const at = [];
   const queda = IND.filter(x => x.a25 > 0 && x.a26 < x.a25), zero = IND.filter(x => x.a26 <= 0);
