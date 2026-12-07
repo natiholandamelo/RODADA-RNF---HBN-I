@@ -28,7 +28,14 @@
   window.__LOCKAPP = () => { LS.del("rnf_acc"); location.reload(); };
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     const base = location.pathname.includes("/v/") ? "../" : "./";
-    navigator.serviceWorker.register(base + "sw.js").catch(() => {});
+    navigator.serviceWorker.register(base + "sw.js", { updateViaCache: "none" }).then(r => {
+      // procura versão nova ao abrir e sempre que o app volta para a frente
+      const up = () => { try { r.update(); } catch (e) {} };
+      up(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") up(); });
+    }).catch(() => {});
+    // quando a versão nova assume, recarrega a tela uma vez para mostrar a atualização
+    let rl = false; const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (rl || !had) return; rl = true; location.reload(); });
   }
   window.__GATE = () => {
     const st = document.getElementById("offst");
