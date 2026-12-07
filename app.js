@@ -26,6 +26,21 @@
     if (ACC.role === "ind") { const pg = location.pathname.split("/").pop(); if (pg !== ACC.forn + ".html") location.replace(ACC.forn + ".html"); }
   };
   window.__LOCKAPP = () => { LS.del("rnf_acc"); location.reload(); };
+  // botão "Atualizar app": limpa o que está guardado (mantém a senha) e baixa a versão nova
+  window.__UPDATEAPP = async () => {
+    try { document.body.style.opacity = ".5"; } catch (e) {}
+    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith("rnf-")).map(k => caches.delete(k))); } catch (e) {}
+    try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+    const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.getElementById("appbar"); if (!bar) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "ab-up"; b.title = "Atualizar app"; b.setAttribute("aria-label", "Atualizar app");
+    b.style.cssText = "background:rgba(255,255,255,.12);color:#fff;padding:10px 12px";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>';
+    b.addEventListener("click", () => window.__UPDATEAPP());
+    const ap = document.getElementById("abap"); bar.insertBefore(b, ap || null);
+  });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     const base = location.pathname.includes("/v/") ? "../" : "./";
     navigator.serviceWorker.register(base + "sw.js", { updateViaCache: "none" }).then(r => {
