@@ -165,6 +165,7 @@ body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:non
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
 #rxdesc .dsk{margin:12px 0}#rxdesc td small.dsr{color:var(--orange-ink);font-weight:700}#rxdesc td small.dsq{font-weight:700;color:var(--fg)}#rxdesc td small.dsp{color:var(--fg)}#rxdesc .more{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--muted)}body.ap #rxdesc{display:none!important}
+body:not(.dsmode) #rxdesc,body.dsmode #vRx>section:not(.faixa):not(#rxhead):not(#rxdesc),body.dsmode #rxinds,body.dsmode #vRx>details,body.dsmode #rxforn{display:none!important}body.ap #tabs button[data-v="vDs"]{display:none}body.ap.dsmode #vRx::after{content:"Os descontos ficam escondidos no modo apresentação.";display:block;padding:24px;text-align:center;color:var(--muted)}
 th .so{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}th .so i{font-style:normal;color:var(--orange-ink);font-size:12px;opacity:.45}th .so.on i{opacity:1}th .so:focus-visible{outline:3px solid var(--orange-ink);outline-offset:2px}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
@@ -186,6 +187,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
   <button type="button" role="tab" data-v="vGeral" aria-selected="true">Visão geral</button>
   <button type="button" role="tab" data-v="vRx" aria-selected="false">Raio X do cliente</button>
   <button type="button" role="tab" data-v="vVz" aria-selected="false">Performance de mercado</button>
+  <button type="button" role="tab" data-v="vDs" aria-selected="false">Descontos</button>
 </nav>
 <main class="wrap" id="vGeral">
   <section class="ufres" id="ufres" aria-label="Clientes por UF"></section>
@@ -737,15 +739,16 @@ function rxBoot() {
     if (b) { const v = b.dataset.v; if (b.dataset.rx === "rede") { RX.rede = v; RX.loja = ""; RX.uf = ""; } else { RX.loja = v; RX.rede = L[+v].rede; RX.uf = ""; } tab("vRx"); return; }
     const t = e.target.closest("button[data-all]"); if (t) { RX.open[t.dataset.all] = !RX.open[t.dataset.all]; rxRender(); }
   });
-  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
+  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "desc") tab("vDs"); else if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
   rxRender();
 }
 function tab(v) {
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === v)));
+  const dsT = v === "vDs"; document.body.classList.toggle("dsmode", dsT); if (dsT) { v = "vRx"; RX.forn = ""; }
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === (dsT ? "vDs" : v))));
   $("vGeral").hidden = v !== "vGeral"; $("vRx").hidden = v !== "vRx"; $("vVz").hidden = v !== "vVz";
   if (v === "vRx") rxRender();
   if (v === "vVz") vzRender();
-  try { window.__APPTAB && window.__APPTAB(v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
+  try { window.__APPTAB && window.__APPTAB(dsT ? "desc" : v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
   window.scrollTo({ top: 0 });
 }
 function rxSelects() {
