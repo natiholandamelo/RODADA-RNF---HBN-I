@@ -932,7 +932,14 @@ function VZTH(k, lab) {
 function VZSORT(rows) {
   if (!VZS.k) return rows;
   const k = VZS.k, d = VZS.d;
-  return rows.sort(k === "nome" ? (a, b) => d * S[a.s].nome.localeCompare(S[b.s].nome, "pt-BR") : (a, b) => d * ((a[k] || 0) - (b[k] || 0)) || S[a.s].nome.localeCompare(S[b.s].nome, "pt-BR"));
+  const nm = (a, b) => S[a.s].nome.localeCompare(S[b.s].nome, "pt-BR");
+  if (k === "nome") return rows.sort((a, b) => d * nm(a, b));
+  if (k === "r" && MK) {
+    // cliente: ranqueia pelo % de participação no mercado IQVIA; sem dado de mercado vai para o fim
+    const sh = o => o.mk > 0 && o.rk > 0 ? o.rk / o.mk : o.mk > 0 ? 0 : null;
+    return rows.sort((a, b) => { const x = sh(a), y = sh(b); if (x === null || y === null) return (x === null) - (y === null) || (b.r - a.r) || nm(a, b); return d * (x - y) || (b.r - a.r) || nm(a, b); });
+  }
+  return rows.sort((a, b) => d * ((a[k] || 0) - (b[k] || 0)) || nm(a, b));
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("button[data-vzs]"); if (!b) return;
@@ -1042,7 +1049,7 @@ function vzRender() {
       ${me >= 0 ? `<td><span class="v">${r.my ? un(r.my) + " un" : "—"}</span>${tag}</td>` : ""}</tr>`;
   }).join("");
   $("vzbody").innerHTML = kp + cityTab + `<section class="card"><div class="shead"><div><h2 class="sec disp">${VZ.forn ? esc(NOMES[VZ.forn].toUpperCase()) + " · " : ""}${esc(nomeC.toUpperCase())} × MERCADO IQVIA · ${esc(lugar.toUpperCase())}</h2><div class="secsub">${VZ.forn ? `Todos os ${rows.length} SKUs do portfólio ${NOMES[VZ.forn]}, do mais vendido para o menos vendido por ${ordem}${cityMk.length ? " (sem dado IQVIA, vale a compra do cliente)" : ""}. ` : `Ordenado pelo que ${ordem} mais ${cityMk.length ? "vende (sem dado IQVIA, vale a compra do cliente)" : "compra"}. Escolha a indústria para ver todos os SKUs dela. `}Médias mensais de ${per}. Cliente e loja = unidades estimadas (R$ ÷ preço do CD), por isso o % do mercado pode passar de 100% em alguns itens.${MK ? ` Mercado IQVIA = unidades vendidas por todas as farmácias, média de ${mkPer}; a IQVIA não abre algumas cidades (agrupa em "Outros"), e nelas o mercado fica sem dado.` : ""}${VZ.vm === "mes" ? ` <b>Mês a mês:</b> em cada mês, o número grande é a compra ${me >= 0 ? "da loja" : VZ.rede ? "do cliente" : "das lojas RNF"} (un estimadas)${MK ? `; embaixo, o mercado IQVIA ${me >= 0 ? "da cidade da loja" : nC > 1 ? "nessas cidades" : "na cidade"} e a participação (Part.) no mercado, que só conta as lojas em cidades com dado IQVIA. A primeira linha soma os SKUs da lista` : ""}.` : ""}</div></div><div class="seg" id="vzvm" role="group" aria-label="Formato"><button type="button" data-vzm="med" aria-pressed="${VZ.vm !== "mes"}">Média mês</button><button type="button" data-vzm="mes" aria-pressed="${VZ.vm === "mes"}">Mês a mês</button></div></div>
-    <div class="tbox rol">${!rows.length ? `<div class="empty" style="padding:16px">Sem dados para esse filtro.</div>` : VZ.vm === "mes" ? vzMes(rows.slice(0, lim), scope, me, cityIdx, cityMk) : `<table><thead><tr>${VZTH("nome", "SKU")}${MK ? VZTH("mk", "Mercado IQVIA/mês") : ""}${VZTH("r", esc(nomeC) + "/mês")}${me >= 0 ? VZTH("my", "Esta loja/mês") : ""}</tr></thead><tbody>${body}</tbody></table>`}</div></section>`;
+    <div class="tbox rol">${!rows.length ? `<div class="empty" style="padding:16px">Sem dados para esse filtro.</div>` : VZ.vm === "mes" ? vzMes(rows.slice(0, lim), scope, me, cityIdx, cityMk) : `<table><thead><tr>${VZTH("nome", "SKU")}${MK ? VZTH("mk", "Mercado IQVIA/mês") : ""}${VZTH("r", esc(nomeC) + "/mês" + (MK ? " · % mercado" : ""))}${me >= 0 ? VZTH("my", "Esta loja/mês") : ""}</tr></thead><tbody>${body}</tbody></table>`}</div></section>`;
   $("vzmore").innerHTML = rows.length > lim ? `<span>Mostrando ${lim} de ${rows.length}</span><button class="btn" type="button">Mostrar mais</button>` : "";
 }
 
