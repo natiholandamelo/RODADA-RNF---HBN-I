@@ -8,6 +8,11 @@
   const imp = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   LS.del("rnf_k");
   let ACC = null; try { ACC = JSON.parse(LS.get("rnf_acc") || "null"); } catch (e) {}
+  // prazo de acesso: passada a data, apaga a senha e os dados guardados neste aparelho
+  const EXPG = 0; // prazo geral (vale também para aparelhos que entraram antes do prazo existir); senha pessoal (perm) não expira
+  const vencido = a => a && !a.perm && ((a.exp && Date.now() >= a.exp) || (EXPG && Date.now() >= EXPG));
+  const encerra = () => { LS.del("rnf_acc"); LS.set("rnf_fim", "1"); try { caches.keys().then(ks => ks.filter(k => k.startsWith("rnf-")).forEach(k => caches.delete(k))); } catch (e) {} };
+  if (vencido(ACC)) { encerra(); ACC = null; }
   const KC = {};
   const keyFor = url => { const f = (url.match(/dados\/([^/]+)\//) || [])[1]; if (!ACC || !ACC.keys[f]) return Promise.reject("sem acesso"); return KC[f] || (KC[f] = imp(unb64(ACC.keys[f]))); };
   async function dec(buf, k) {
@@ -61,6 +66,7 @@
     };
     if (ACC) { go(); return; }
     const f = document.getElementById("gatef"), m = document.getElementById("gatemsg");
+    if (LS.get("rnf_fim")) m.textContent = "Acesso encerrado. O período de consulta da Rodada terminou.";
     f.addEventListener("submit", async e => {
       e.preventDefault(); m.textContent = "Conferindo…";
       try {
@@ -70,7 +76,8 @@
         const nm = hex(await crypto.subtle.digest("SHA-256", raw)).slice(0, 24);
         let acc;
         try { acc = await get("dados/acc/" + nm + ".bin", await imp(raw)); } catch (err) { m.textContent = navigator.onLine === false ? "Sem internet: na primeira vez o app precisa de conexão." : "Senha incorreta."; return; }
-        ACC = acc; LS.set("rnf_acc", JSON.stringify(acc)); m.textContent = ""; go();
+        if (vencido(acc)) { m.textContent = "Acesso encerrado. O período de consulta da Rodada terminou."; return; }
+        LS.del("rnf_fim"); ACC = acc; LS.set("rnf_acc", JSON.stringify(acc)); m.textContent = ""; go();
       } catch (err) { m.textContent = "Não foi possível entrar neste aparelho."; }
     });
   };
