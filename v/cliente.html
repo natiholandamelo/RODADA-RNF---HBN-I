@@ -164,6 +164,7 @@ body.pick #tabs, body.pick main, body.pick .busca, body.pick #foot{display:none!
 body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:none}
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
+#rxdesc .dsk{margin:12px 0}#rxdesc td small.dsr{color:var(--orange-ink);font-weight:700}#rxdesc .more{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--muted)}body.ap #rxdesc{display:none!important}
 th .so{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}th .so i{font-style:normal;color:var(--orange-ink);font-size:12px;opacity:.45}th .so.on i{opacity:1}th .so:focus-visible{outline:3px solid var(--orange-ink);outline-offset:2px}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
@@ -277,6 +278,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
     <div class="shead"><div><h2 class="sec disp" id="rxmestit">MÊS A MÊS POR CATEGORIA · 2026</h2><div class="secsub">Variação contra o mesmo mês de 2025. Dez/26 ainda parcial. Segue o filtro de indústria acima.</div></div></div>
     <div class="tbox rol" id="rxmes"></div>
   </section>
+  <section class="card" id="rxdesc" hidden></section>
   <section class="card" id="rxatt"></section>
   <div id="rxinds" style="display:grid;gap:16px"></div>
   <details class="card regra">
@@ -819,6 +821,41 @@ function mesTog(tr) {
 document.addEventListener("click", e => { const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) mesTog(tr); });
 document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) { e.preventDefault(); mesTog(tr); } });
 
+const DS_FORN = "KENVUE";
+// ===== Descontos Kenvue no Raio X do cliente — injetado pelo build_app.py =====
+let DS = null, DSL = false, DSR = null, DSALL = false, DSIDS = [];
+const dsP = (d, b) => b > 0 ? (d / b * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%" : "—";
+function dsLoad() { if (DSL) return; DSL = true; getJ("desc.json").then(d => { DS = d; dsRender(DSIDS); }).catch(() => { const el = $("rxdesc"); if (el) el.hidden = true; }); }
+function dsRnf() {
+  // média de todas as lojas da rodada, por SKU e mês (bruto, ind, dist)
+  if (DSR) return DSR; DSR = {};
+  for (const l in DS.l) for (const s in DS.l[l]) { const a = DS.l[l][s], t = DSR[s] || (DSR[s] = Array.from({ length: 12 }, () => [0, 0, 0])); a.forEach((c, m) => { if (c) { t[m][0] += c[0]; t[m][1] += c[1]; t[m][2] += c[2]; } }); }
+  return DSR;
+}
+function dsRender(ids) {
+  DSIDS = ids; const el = $("rxdesc"); if (!el) return;
+  if ((RX.forn && RX.forn !== DS_FORN) || !ids || !ids.length) { el.hidden = true; return; }
+  if (!DS) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:16px">Carregando os descontos ${NOMES[DS_FORN]}…</div>`; dsLoad(); return; }
+  const R = dsRnf(), A = {};
+  ids.forEach(i => { const x = DS.l[L[i].cnpj]; if (!x) return; for (const s in x) { const t = A[s] || (A[s] = Array.from({ length: 12 }, () => [0, 0, 0, 0])); x[s].forEach((c, m) => { if (c) for (let k = 0; k < 4; k++) t[m][k] += c[k]; }); } });
+  const sum = a => a.reduce((t, c) => [t[0] + c[0], t[1] + c[1], t[2] + c[2], t[3] + (c[3] || 0)], [0, 0, 0, 0]);
+  const rows = Object.entries(A).map(([s, a]) => ({ s: +s, a, y: sum(a) })).filter(r => r.y[0] > 0).sort((p, q) => q.y[0] - p.y[0]);
+  const T = Array.from({ length: 12 }, (_, m) => rows.reduce((t, r) => [t[0] + r.a[m][0], t[1] + r.a[m][1], t[2] + r.a[m][2], t[3] + r.a[m][3]], [0, 0, 0, 0])), TY = sum(T);
+  const TR = Array.from({ length: 12 }, (_, m) => rows.reduce((t, r) => { const c = R[r.s][m]; return [t[0] + c[0], t[1] + c[1], t[2] + c[2]]; }, [0, 0, 0]));
+  const RY = sum(TR);
+  const hd = `<div class="shead"><div><h2 class="sec disp">DESCONTO ${NOMES[DS_FORN].toUpperCase()} POR PRODUTO · 2026</h2><div class="secsub">Desconto médio do mês = (investimento da indústria + do distribuidor) ÷ valor bruto, somando as compras do mês (média ponderada pelo valor). Embaixo, a média de todas as lojas da rodada no mesmo produto e mês. Dez/26 ainda parcial.</div></div></div>`;
+  if (!rows.length) { el.hidden = false; el.innerHTML = hd + `<div class="empty" style="padding:16px">Sem compra ${NOMES[DS_FORN]} com desconto registrado em 2026.</div>`; return; }
+  const k = (cls, lab, val, note) => `<div class="kpi ${cls}"><div class="lab">${lab}</div><div class="val disp">${val}</div><div class="note">${note}</div></div>`;
+  const kp = `<div class="kpis dsk">${k("main", "Desconto médio 2026", dsP(TY[1] + TY[2], TY[0]), `<span>sobre ${brl(TY[0])} de compra bruta · ${brl(TY[1] + TY[2])} de desconto</span>`)}${k("", "Investimento indústria", dsP(TY[1], TY[0]), `<span>${brl(TY[1])}</span>`)}${k("", "Investimento distribuidor", dsP(TY[2], TY[0]), `<span>${brl(TY[2])}</span>`)}${k("", "Média das lojas da rodada", dsP(RY[1] + RY[2], RY[0]), `<span>nos mesmos produtos · diferença <b>${((TY[1] + TY[2]) / TY[0] * 100 - (RY[1] + RY[2]) / RY[0] * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1, signDisplay: "always" })} p.p.</b></span>`)}</div>`;
+  const cell = (c, r) => !c || !(c[0] > 0) ? `<td><span class="z" style="color:var(--ghost);font-weight:700">—</span></td>` : `<td><span class="v">${dsP(c[1] + c[2], c[0])}</span><small class="dsr">rodada ${dsP(r[1] + r[2], r[0])}</small><small>${short(c[0])} bruto</small></td>`;
+  const row = (nm, a, ra, y, ry, cls) => `<tr class="${cls}"><td class="nm">${nm}</td>${a.map((c, m) => cell(c, ra[m])).join("")}<td style="background:var(--chip)"><span class="v">${dsP(y[1] + y[2], y[0])}</span><small class="dsr">rodada ${dsP(ry[1] + ry[2], ry[0])}</small><small>${short(y[0])} bruto</small></td></tr>`;
+  const lim = DSALL ? rows.length : 25;
+  const body = rows.slice(0, lim).map((r, ix) => { const x = S[r.s]; return row(`<b>${ix + 1}. ${esc(x.nome)}</b><small>EAN ${esc(x.ean)} · ${esc(titleCase(x.cat))}${x.cod ? " · cód " + esc(x.cod) : ""}</small>`, r.a, R[r.s], r.y, sum(R[r.s]), ""); }).join("");
+  el.hidden = false;
+  el.innerHTML = hd + kp + `<div class="tbox rol"><table><thead><tr><th>Produto</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>Ano</th></tr></thead><tbody>${row(`<b>Total ${NOMES[DS_FORN]}</b><small>${rows.length} produtos com compra</small>`, T, TR, TY, RY, "tot")}${body}</tbody></table></div>${rows.length > 25 ? `<div class="more"><span>Mostrando ${lim} de ${rows.length}</span><button type="button" class="btn" id="dsall">${DSALL ? "Mostrar menos" : "Mostrar todos"}</button></div>` : ""}`;
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#dsall")) { DSALL = !DSALL; dsRender(DSIDS); } });
+
 function rxRender() { try { mtRx(); } catch (e) {}
   if (!LM) return;
   rxSelects();
@@ -873,6 +910,7 @@ function rxRender() { try { mtRx(); } catch (e) {}
   const cnm = ck => { const [f, c] = ck.split("|"); const cn = c.startsWith("(") ? "Fora do portfólio" : c.length <= 3 ? c : titleCase(c); return `${esc(cn)}${vInd ? `<small>${esc(NOMES[f])}</small>` : ""}`; };
   $("rxmestit").textContent = `MÊS A MÊS POR CATEGORIA · 2026${RX.forn ? " · " + NOMES[RX.forn].toUpperCase() : ""}`;
   $("rxmes").innerHTML = cats.length ? `<table><thead><tr><th>${vInd ? "Indústria · categoria" : "Categoria"}</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>${per}</th><th>Média/mês</th></tr></thead><tbody>${MESBODY(cats, vInd, row, cnm)}${cats.length > 1 ? row("Total", ctm, { media: mean26(ctm) }, "tot") : ""}</tbody></table>` : `<div class="empty" style="padding:16px">Sem compra para esse filtro.</div>`;
+  try { dsRender(ids); } catch (e) { console.error(e); }
   // pontos de atenção
   const at = [];
   const queda = IND.filter(x => x.a25 > 0 && x.a26 < x.a25), zero = IND.filter(x => x.a26 <= 0);
