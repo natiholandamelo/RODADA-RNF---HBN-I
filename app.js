@@ -34,12 +34,12 @@
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
   };
   document.addEventListener("DOMContentLoaded", () => {
-    const bar = document.getElementById("appbar"); if (!bar) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = "ab-up"; b.title = "Atualizar app"; b.setAttribute("aria-label", "Atualizar app");
-    b.style.cssText = "background:rgba(255,255,255,.12);color:#fff;padding:10px 12px";
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>';
+    // botão amarelo fixo no canto superior direito de todas as telas
+    const b = document.createElement("button"); b.type = "button"; b.id = "upapp"; b.setAttribute("aria-label", "Atualizar app");
+    b.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;z-index:70;background:#ffd60a;color:#13284a;border:2px solid #13284a;border-radius:999px;padding:8px 14px;font:700 14px/1 'Barlow','Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer";
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>Atualizar app';
     b.addEventListener("click", () => window.__UPDATEAPP());
-    const ap = document.getElementById("abap"); bar.insertBefore(b, ap || null);
+    document.body.appendChild(b);
   });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     const base = location.pathname.includes("/v/") ? "../" : "./";
