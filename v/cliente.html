@@ -861,7 +861,7 @@ function dsRender(ids) {
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button[data-dsall]"); if (b) { DSALL[b.dataset.dsall] = !DSALL[b.dataset.dsall]; dsRender(DSIDS); } });
 // ===== Aba Pedido: digitação de pedidos por cliente e indústria — injetado pelo build_app.py =====
-const PDURL = "https://script.google.com/macros/s/AKfycbz-HLOomdPexunKPsJ8TO8H-47xyIJ1c5-iMt8JdA1zSdL9CSmry1ECGDVNaKED3v_E/exec"; // endereço que recebe os pedidos (Apps Script da planilha); vazio = só salva no aparelho
+const PDURL = "https://script.google.com/macros/s/AKfycby_p_SWKwTKGlMzlpP3weZwXTLJ9hfGJ5k44c0zF9HV-eZR-0moVkBz8WgPbdboEvcb/exec"; // endereço que recebe os pedidos (Apps Script da planilha); vazio = só salva no aparelho
 const PDLS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const PD = { forn: "", q: "", n: 60, ids: [], dr: PDLS.get("rnf_ped_rasc", {}) };
 const pdR = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
