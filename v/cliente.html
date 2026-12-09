@@ -937,10 +937,10 @@ function pdRender(ids) {
   const lim = Math.min(its.length, PD.n);
   const sal = PDLS.get("rnf_ped", []);
   el.hidden = false;
-  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço bruto:</b> média paga em 2026 (a tabela da rodada não traz preço). Desconto da rodada = Nazária + indústria${PD.forn === "DANONE" ? "; na Danone o desconto sobe com o valor do pedido Danone (R$ 250 / 500 / 1.000)" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> provisório, média paga em 2026, até chegar a tabela de preço. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; na Danone o desconto sobe com o valor do pedido Danone (R$ 250 / 500 / 1.000)" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
     <div class="pdtop"><div class="fchips pdf">${Object.keys(NOMES).map(f => `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div><div class="pdcn">${c.tipo === "loja" ? `<div class="pdlj"><span>Loja do pedido</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small></div>` : c.cnpj ? `<div class="pdlj"><span>Loja do pedido (CNPJ)</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small>${ids.length > 1 ? `<button type="button" class="btn" id="pdtroca">Trocar CNPJ</button>` : ""}</div>` : `<label for="pdcnpj"><b>CNPJ da loja do pedido</b> · ${ids.length} lojas na rede</label><input class="ctl" id="pdcnpj" inputmode="numeric" autocomplete="off" placeholder="Digite o CNPJ (ou o nome da loja)"><div id="pdsug" role="listbox" hidden></div>`}</div></div>
     <input class="ctl pdbusca" id="pdq" type="search" placeholder="Buscar produto, EAN ou código" value="${esc(PD.q)}" aria-label="Buscar produto">
-    <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço bruto</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
+    <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço venda</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
     ${its.length > lim ? `<div class="more"><span>Mostrando ${lim} de ${its.length}</span><button type="button" class="btn" id="pdmais">Mostrar mais</button></div>` : ""}
     <div class="pdfoot"><div class="pdtot" id="pdtot"></div>
       <label>Vendedor <input class="ctl" id="pdvend" value="${esc(PDLS.get("rnf_vend", ""))}" placeholder="Seu nome"></label>
@@ -956,7 +956,7 @@ function pdRender(ids) {
 function pdDsH(p) {
   if (!p) return "—";
   if (!p.rod) return `0%<small class="pdsm">${p.nota ? esc(p.nota) : "fora da tabela da rodada"}</small>`;
-  return `<b>${pdP(p.ds)}</b><small class="pdsm">${p.nz ? "Nazária " + pdP(p.nz) + " + " : ""}${esc(NOMES[PD.forn] || "Indústria")} ${pdP(p.ind)}${p.nota ? "<br>" + esc(p.nota) : ""}</small>`;
+  return `<b>${pdP(p.ds)}</b>${p.nota ? `<small class="pdsm">${esc(p.nota)}</small>` : ""}`;
 }
 // Danone: quando a faixa muda, atualiza desconto e preço das linhas visíveis
 function pdLinhas() {
@@ -967,7 +967,7 @@ function pdTot() {
   const c = pdCli(PD.ids); if (!c) return; const dr = PD.dr[pdKey(c)] || {};
   let un = 0, br = 0, lq = 0, n = 0;
   for (const s in dr) { const p = pdPreco(+s), q = dr[s]; if (!q) continue; n++; un += q; if (p) { br += p.br * q; lq += p.br * (1 - p.ds / 100) * q; } }
-  const t = $("pdtot"); if (t) t.innerHTML = `<span>${n} ${n === 1 ? "produto" : "produtos"} · ${un.toLocaleString("pt-BR")} un</span><span>Bruto ${pdR(br)} · desconto ${pdR(br - lq)}</span><b>Total ${pdR(lq)}</b>`;
+  const t = $("pdtot"); if (t) t.innerHTML = `<span>${n} ${n === 1 ? "produto" : "produtos"} · ${un.toLocaleString("pt-BR")} un</span><span>Venda ${pdR(br)} · desconto ${pdR(br - lq)}</span><b>Total ${pdR(lq)}</b>`;
 }
 async function pdEnvia() {
   if (!PDURL) return; const sal = PDLS.get("rnf_ped", []); let mud = false;
@@ -977,7 +977,7 @@ async function pdEnvia() {
 function pdExporta() {
   const sal = PDLS.get("rnf_ped", []); if (!sal.length) return;
   const n = v => String(v.toFixed(2)).replace(".", ","), cs = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lin = [["Pedido", "Data", "Vendedor", "Cliente", "Rede", "CNPJ", "Indústria", "EAN", "Produto", "Qtd", "Preço bruto", "Desconto %", "Preço c/ desconto", "Total", "Observação"].join(";")];
+  const lin = [["Pedido", "Data", "Vendedor", "Cliente", "Rede", "CNPJ", "Indústria", "EAN", "Produto", "Qtd", "Preço venda", "Desconto total %", "Preço c/ desconto", "Total", "Observação"].join(";")];
   sal.forEach(o => o.itens.forEach(i => lin.push([o.id, new Date(o.ts).toLocaleString("pt-BR"), o.vendedor, o.cliente, o.rede, o.cnpj, NOMES[o.forn] || o.forn, i.ean, i.nome, i.qtd, n(i.br), n(i.ds), n(i.liq), n(i.liq * i.qtd), o.obs].map(cs).join(";"))));
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" }));
   a.download = "pedidos_rodada_rnf_" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
