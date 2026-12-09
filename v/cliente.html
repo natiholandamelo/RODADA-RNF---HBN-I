@@ -895,16 +895,28 @@ function pdUF() {
 function pdFaixa() {
   const R = DS && DS.rod; if (!R) return -1; const c = pdCli(PD.ids); if (!c) return -1;
   const dr = PD.dr[(c.tipo === "loja" ? c.cnpj : c.rede) + "|DANONE"] || {}; let b = 0;
-  for (const k in dr) { const p = DS.pr && DS.pr[k]; if (p) b += p * dr[k]; }
+  for (const k in dr) { const p = pdVenda(+k); if (p) b += p.v * dr[k]; }
   let f = -1; R.fx.forEach((v, i) => { if (b >= v) f = i; }); return f;
 }
 const pdE = s => String(S[s].ean).replace(/^0+/, "");
 // preço: bruto médio de 2026 (a planilha da rodada não traz preço); desconto da rodada = Nazária + indústria
+// CD da loja do pedido (ou o CD mais comum da rede)
+function pdCD() {
+  const c = pdCli(PD.ids); if (c && c.cnpj) { const i = L.findIndex(l => l.cnpj === c.cnpj); if (i >= 0) return L[i].cd; }
+  const n = {}; PD.ids.forEach(i => n[L[i].cd] = (n[L[i].cd] || 0) + 1); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+}
+// preço venda Nazária do CD (tabela de 09/12); sem ele, média paga em 2026
+function pdVenda(s) {
+  const R = DS && DS.rod, v = R && R.pv && R.pv[pdE(s)], j = R && R.pvcd ? R.pvcd.indexOf(pdCD()) : -1;
+  if (v && j >= 0 && v[j] > 0) return { v: v[j], med: false };
+  const m = DS && DS.pr && DS.pr[s]; return m ? { v: m, med: true } : null;
+}
 function pdPreco(s) {
-  const p = DS && DS.pr && DS.pr[s]; if (!p) return null;
+  const pv = pdVenda(s); if (!pv) return null; const p = pv.v;
   const R = DS.rod, e = pdE(s); let nz = 0, ind = 0, rod = false, nota = "";
   if (R && R.dn[e]) { rod = true; const f = pdFaixa(); ind = f >= 0 ? R.dn[e][f] * 100 : 0; nota = (f < 0 ? "Pedido Danone abaixo de R$ 250. " : "") + "Faixa " + R.dn[e].map((v, i) => "R$ " + R.fx[i].toLocaleString("pt-BR") + ": " + pdP(v * 100)).join(" · "); }
   else if (R && R.k[e]) { const u = R.k[e], t = u["*"] || u[pdUF()]; if (t) { rod = true; nz = t[0] * 100; ind = t[1] * 100; } else nota = "sem desconto da rodada para " + pdUF(); }
+  if (pv.med) nota = (nota ? nota + ". " : "") + "Preço venda: média paga em 2026 (fora da tabela do CD)";
   return { br: p, nz, ind, ds: nz + ind, rod, nota };
 }
 const pdP = v => (+v.toFixed(2)).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
@@ -937,7 +949,7 @@ function pdRender(ids) {
   const lim = Math.min(its.length, PD.n);
   const sal = PDLS.get("rnf_ped", []);
   el.hidden = false;
-  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> provisório, média paga em 2026, até chegar a tabela de preço. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; na Danone o desconto sobe com o valor do pedido Danone (R$ 250 / 500 / 1.000)" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> tabela Nazária do ${esc(cdN(pdCD() || ""))}. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; na Danone o desconto sobe com o valor do pedido Danone (R$ 250 / 500 / 1.000)" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
     <div class="pdtop"><div class="fchips pdf">${Object.keys(NOMES).map(f => `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div><div class="pdcn">${c.tipo === "loja" ? `<div class="pdlj"><span>Loja do pedido</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small></div>` : c.cnpj ? `<div class="pdlj"><span>Loja do pedido (CNPJ)</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small>${ids.length > 1 ? `<button type="button" class="btn" id="pdtroca">Trocar CNPJ</button>` : ""}</div>` : `<label for="pdcnpj"><b>CNPJ da loja do pedido</b> · ${ids.length} lojas na rede</label><input class="ctl" id="pdcnpj" inputmode="numeric" autocomplete="off" placeholder="Digite o CNPJ (ou o nome da loja)"><div id="pdsug" role="listbox" hidden></div>`}</div></div>
     <input class="ctl pdbusca" id="pdq" type="search" placeholder="Buscar produto, EAN ou código" value="${esc(PD.q)}" aria-label="Buscar produto">
     <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço venda</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
@@ -955,7 +967,7 @@ function pdRender(ids) {
 }
 function pdDsH(p) {
   if (!p) return "—";
-  if (!p.rod) return `0%<small class="pdsm">${p.nota ? esc(p.nota) : "fora da tabela da rodada"}</small>`;
+  if (!p.rod) return `0%<small class="pdsm">${p.nota && !p.nota.startsWith("Preço") ? esc(p.nota) : "fora da tabela da rodada" + (p.nota ? ". " + esc(p.nota) : "")}</small>`;
   return `<b>${pdP(p.ds)}</b>${p.nota ? `<small class="pdsm">${esc(p.nota)}</small>` : ""}`;
 }
 // Danone: quando a faixa muda, atualiza desconto e preço das linhas visíveis
