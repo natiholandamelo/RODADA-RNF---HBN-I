@@ -883,7 +883,7 @@ function pdSug(v) {
   el.innerHTML = tot ? m.map(([i]) => `<button type="button" role="option" data-cnpj="${esc(L[i].cnpj)}"><b>${pdFmt(L[i].cnpj)}</b><span>${esc(pdLj(i))}</span></button>`).join("") : `<small>Nenhuma loja desta rede com esse CNPJ.</small>`;
   el.hidden = false;
 }
-const pdKey = c => (c.tipo === "loja" ? c.cnpj : c.rede) + "|" + PD.forn;
+const pdKey = c => (c.tipo === "loja" ? c.cnpj : c.rede) + "|" + PD.forn + (PD.forn === "DANONE" ? "#" + PD.dnf : "");
 // preço: tabela da rodada (quando chegar) ou preço bruto médio 2026 da base de descontos, sem desconto
 // UF da loja do pedido (ou a UF mais comum da rede, enquanto o CNPJ não é escolhido)
 function pdUF() {
@@ -949,9 +949,8 @@ function pdRender(ids) {
   const lim = Math.min(its.length, PD.n);
   const sal = PDLS.get("rnf_ped", []);
   el.hidden = false;
-  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> tabela Nazária do ${esc(cdN(pdCD() || ""))}. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; na Danone, escolha a aba do pedido mínimo (R$ 250, 500 ou 1.000): cada uma tem o seu desconto" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
-    <div class="pdtop"><div class="fchips pdf">${Object.keys(NOMES).map(f => `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div><div class="pdcn">${c.tipo === "loja" ? `<div class="pdlj"><span>Loja do pedido</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small></div>` : c.cnpj ? `<div class="pdlj"><span>Loja do pedido (CNPJ)</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small>${ids.length > 1 ? `<button type="button" class="btn" id="pdtroca">Trocar CNPJ</button>` : ""}</div>` : `<label for="pdcnpj"><b>CNPJ da loja do pedido</b> · ${ids.length} lojas na rede</label><input class="ctl" id="pdcnpj" inputmode="numeric" autocomplete="off" placeholder="Digite o CNPJ (ou o nome da loja)"><div id="pdsug" role="listbox" hidden></div>`}</div></div>
-    ${PD.forn === "DANONE" && DS.rod ? `<div class="fchips pddnf" role="tablist" aria-label="Pedido mínimo Danone">${DS.rod.fx.map((v, k) => `<button type="button" role="tab" data-dnf="${k}" aria-pressed="${PD.dnf === k}">Pedido mínimo R$ ${v.toLocaleString("pt-BR")}</button>`).join("")}</div>` : ""}
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> tabela Nazária do ${esc(cdN(pdCD() || ""))}. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; a Danone tem um botão para cada pedido mínimo (R$ 250, 500 e 1.000), cada um com o seu desconto e preço final" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
+    <div class="pdtop"><div class="fchips pdf">${Object.keys(NOMES).map(f => f === "DANONE" && DS.rod ? DS.rod.fx.map((v, k) => `<button type="button" data-pdf="${f}" data-dnf="${k}" aria-pressed="${PD.forn === f && PD.dnf === k}">${NOMES[f]} ${v >= 1000 ? v.toLocaleString("pt-BR") : v.toLocaleString("pt-BR") + ",00"}</button>`).join("") : `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div><div class="pdcn">${c.tipo === "loja" ? `<div class="pdlj"><span>Loja do pedido</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small></div>` : c.cnpj ? `<div class="pdlj"><span>Loja do pedido (CNPJ)</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small>${ids.length > 1 ? `<button type="button" class="btn" id="pdtroca">Trocar CNPJ</button>` : ""}</div>` : `<label for="pdcnpj"><b>CNPJ da loja do pedido</b> · ${ids.length} lojas na rede</label><input class="ctl" id="pdcnpj" inputmode="numeric" autocomplete="off" placeholder="Digite o CNPJ (ou o nome da loja)"><div id="pdsug" role="listbox" hidden></div>`}</div></div>
     <input class="ctl pdbusca" id="pdq" type="search" placeholder="Buscar produto, EAN ou código" value="${esc(PD.q)}" aria-label="Buscar produto">
     <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço venda</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
     ${its.length > lim ? `<div class="more"><span>Mostrando ${lim} de ${its.length}</span><button type="button" class="btn" id="pdmais">Mostrar mais</button></div>` : ""}
@@ -982,7 +981,7 @@ function pdTot() {
   for (const s in dr) { const p = pdPreco(+s), q = dr[s]; if (!q) continue; n++; un += q; if (p) { br += p.br * q; lq += p.br * (1 - p.ds / 100) * q; } }
   let dnTx = "";
   if (PD.forn === "DANONE" && DS && DS.rod) { const mn = DS.rod.fx[PD.dnf]; let b = 0; for (const k in dr) { const p = pdVenda(+k); if (p) b += p.v * dr[k]; }
-    dnTx = `<span class="pddn">Pedido Danone ${pdR(b)} (preço venda) · mínimo desta aba R$ ${mn.toLocaleString("pt-BR")} · ${b >= mn ? "<b>✓ pedido mínimo atingido</b>" : `faltam <b>${pdR(mn - b)}</b>`}</span>`; }
+    dnTx = `<span class="pddn">Pedido Danone ${pdR(b)} (preço venda) · pedido mínimo R$ ${mn.toLocaleString("pt-BR")} · ${b >= mn ? "<b>✓ pedido mínimo atingido</b>" : `faltam <b>${pdR(mn - b)}</b>`}</span>`; }
   const t = $("pdtot"); if (t) t.innerHTML = dnTx + `<span>${n} ${n === 1 ? "produto" : "produtos"} · ${un.toLocaleString("pt-BR")} un</span><span>Venda ${pdR(br)} · desconto ${pdR(br - lq)}</span><b>Total ${pdR(lq)}</b>`;
 }
 async function pdEnvia() {
@@ -1012,7 +1011,7 @@ document.addEventListener("input", e => {
 document.addEventListener("focusin", e => { if (e.target.id === "pdcnpj") pdSug(e.target.value); });
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("#rxped button"); if (!b) return;
-  if (b.dataset.pdf) { PD.forn = b.dataset.pdf; PD.q = ""; PD.n = 60; pdRender(PD.ids); return; }
+  if (b.dataset.pdf) { PD.forn = b.dataset.pdf; if (b.dataset.dnf) { PD.dnf = +b.dataset.dnf; PDLS.set("rnf_ped_dnf", PD.dnf); } PD.q = ""; PD.n = 60; pdRender(PD.ids); return; }
   if (b.dataset.dnf) { PD.dnf = +b.dataset.dnf; PDLS.set("rnf_ped_dnf", PD.dnf); pdRender(PD.ids); return; }
   if (b.dataset.cnpj) { PD.lj[RX.rede] = b.dataset.cnpj; PDLS.set("rnf_ped_loja", PD.lj); pdRender(PD.ids); return; }
   if (b.id === "pdtroca") { delete PD.lj[RX.rede]; PDLS.set("rnf_ped_loja", PD.lj); pdRender(PD.ids); const i = $("pdcnpj"); if (i) { i.focus(); pdSug(""); } return; }
@@ -1026,12 +1025,12 @@ document.addEventListener("click", e => {
     const itens = Object.keys(dr).filter(s => dr[s] > 0).map(s => { const p = pdPreco(+s) || { br: 0, ds: 0 }; return { ean: S[+s].ean, nome: S[+s].nome, cod: S[+s].cod || "", qtd: dr[s], br: p.br, ds: p.ds, dnz: p.nz || 0, dind: p.ind || 0, liq: p.br * (1 - p.ds / 100) }; });
     if (!itens.length) { m.textContent = "Digite a quantidade de pelo menos um produto."; return; }
     if (!c.cnpj) { m.textContent = "Escolha o CNPJ da loja que vai receber o pedido (campo ao lado das indústrias)."; const i = $("pdcnpj"); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); pdSug(i.value); } return; }
-    if (PD.forn === "DANONE" && DS.rod) { const mn = DS.rod.fx[PD.dnf], tb = itens.reduce((t, i) => t + i.br * i.qtd, 0); if (tb < mn) { m.textContent = `Pedido mínimo desta aba: R$ ${mn.toLocaleString("pt-BR")}. Faltam ${pdR(mn - tb)} (preço venda), ou troque para a aba de um mínimo menor.`; return; } }
+    if (PD.forn === "DANONE" && DS.rod) { const mn = DS.rod.fx[PD.dnf], tb = itens.reduce((t, i) => t + i.br * i.qtd, 0); if (tb < mn) { m.textContent = `Pedido mínimo deste botão: R$ ${mn.toLocaleString("pt-BR")}. Faltam ${pdR(mn - tb)} (preço venda), ou use a Danone de pedido mínimo menor.`; return; } }
     if (!vend) { m.textContent = "Coloque o seu nome no campo Vendedor."; $("pdvend").focus(); return; }
     const o = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), vendedor: vend, cliente: c.nome, rede: c.rede, cnpj: c.cnpj, forn: PD.forn, obs: [PD.forn === "DANONE" && DS.rod ? "Danone pedido mínimo R$ " + DS.rod.fx[PD.dnf].toLocaleString("pt-BR") : "", ($("pdobs").value || "").trim()].filter(Boolean).join(" · "), itens, total: itens.reduce((t, i) => t + i.liq * i.qtd, 0) };
     const sal = PDLS.get("rnf_ped", []); sal.push(o); PDLS.set("rnf_ped", sal);
     delete PD.dr[k]; PDLS.set("rnf_ped_rasc", PD.dr); pdRender(PD.ids);
-    const m2 = $("pdmsg"); if (m2) m2.textContent = `✓ Pedido salvo: ${NOMES[o.forn]} · ${pdR(o.total)}.${PDURL ? " Enviando…" : ""}`;
+    const m2 = $("pdmsg"); if (m2) m2.textContent = `✓ Pedido salvo: ${NOMES[o.forn]}${o.forn === "DANONE" && DS.rod ? " (pedido mín. R$ " + DS.rod.fx[PD.dnf].toLocaleString("pt-BR") + ")" : ""} · ${pdR(o.total)}.${PDURL ? " Enviando…" : ""}`;
     pdEnvia();
   }
 });
