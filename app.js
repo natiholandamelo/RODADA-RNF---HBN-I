@@ -32,10 +32,30 @@
   };
   window.__LOCKAPP = () => { LS.del("rnf_acc"); location.reload(); };
   // botão "Atualizar app": limpa o que está guardado (mantém a senha) e baixa a versão nova
+  // Atualizar app: só mexe no cache se tiver internet; a versão nova é baixada inteira antes de trocar,
+  // então o app nunca fica sem os dados salvos (funciona offline no evento)
+  const aviso = (t, ms) => { let d = document.getElementById("upmsg"); if (!d) { d = document.createElement("div"); d.id = "upmsg"; d.setAttribute("role", "status"); d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:80;background:#13284a;color:#fff;border:2px solid #ffd60a;border-radius:12px;padding:12px 16px;font:600 15px/1.35 'Barlow','Segoe UI',Arial,sans-serif;max-width:min(420px,92vw);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3)"; document.body.appendChild(d); } d.textContent = t; clearTimeout(d._t); if (ms) d._t = setTimeout(() => d.remove(), ms); };
   window.__UPDATEAPP = async () => {
-    try { document.body.style.opacity = ".5"; } catch (e) {}
-    try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith("rnf-")).map(k => caches.delete(k))); } catch (e) {}
-    try { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); } catch (e) {}
+    const base = location.pathname.includes("/v/") ? "../" : "./";
+    let on = navigator.onLine !== false;
+    if (on) { try { const r = await fetch(base + "sw.js?t=" + Date.now(), { cache: "no-store" }); on = r.ok; } catch (e) { on = false; } }
+    if (!on) { aviso("Sem internet agora. O app continua funcionando com os dados já salvos. Para atualizar, conecte à internet e toque de novo.", 7000); return; }
+    aviso("Procurando atualização…");
+    try {
+      const r = await navigator.serviceWorker.getRegistration(base);
+      if (r) {
+        await r.update();
+        const w = r.installing || r.waiting;
+        if (w) {
+          aviso("Baixando a versão nova… não feche o app.");
+          const ok = await new Promise(res => { if (w.state === "activated") return res(true); const t = setTimeout(() => res(false), 120000); w.addEventListener("statechange", () => { if (w.state === "activated") { clearTimeout(t); res(true); } else if (w.state === "redundant") { clearTimeout(t); res(false); } }); });
+          if (!ok) { aviso("Não deu para baixar tudo (internet instável). O app continua com a versão salva. Tente de novo com internet.", 8000); return; }
+        }
+        aviso("App atualizado.", 1500);
+        const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString()); return;
+      }
+    } catch (e) {}
+    // sem service worker registrado: recarrega e deixa o app se instalar de novo
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
   };
   document.addEventListener("DOMContentLoaded", () => {
