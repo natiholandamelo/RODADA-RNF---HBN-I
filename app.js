@@ -24,9 +24,10 @@
   }
   const get = async (url, k) => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return dec(await r.arrayBuffer(), k || await keyFor(url)); };
   window.__GETJ = url => get(url);
-  if (ACC && ACC.role === "ind") {
-    document.documentElement.classList.add("sup");
-    document.addEventListener("DOMContentLoaded", () => { const bar = document.getElementById("appbar"); if (!bar) return; const b = document.createElement("button"); b.type = "button"; b.className = "ab-home"; b.style.display = "inline-flex"; b.textContent = "Sair"; b.setAttribute("aria-label", "Sair e trocar de senha"); b.addEventListener("click", () => window.__LOCKAPP()); bar.appendChild(b); });
+  if (ACC && ACC.role === "ind") document.documentElement.classList.add("sup");
+  // botão Sair (trocar de senha) na barra de baixo, para todos os acessos (pedido da Nati, 10/12)
+  if (ACC) {
+    document.addEventListener("DOMContentLoaded", () => { const bar = document.getElementById("appbar"); if (!bar) return; const b = document.createElement("button"); b.type = "button"; b.className = "ab-home"; b.style.display = "inline-flex"; b.textContent = "Sair"; b.title = "Sair e entrar com outra senha"; b.setAttribute("aria-label", "Sair e entrar com outra senha"); b.addEventListener("click", () => window.__LOCKAPP()); bar.appendChild(b); });
   }
   window.__NEEDKEY = home => {
     if (!ACC) { location.replace(home); return; }
