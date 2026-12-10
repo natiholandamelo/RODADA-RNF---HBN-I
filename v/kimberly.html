@@ -164,6 +164,8 @@ body.pick #tabs, body.pick main, body.pick .busca, body.pick #foot{display:none!
 body.modo-rede #rede, body.modo-rede #rxrede, body.modo-rede #vzrede{display:none}
 .troca{margin-top:10px}
 .mtbig{display:grid;gap:2px;text-align:right;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px}.mtbig span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}.mtbig b{font-size:34px;color:#ffb066}.mtbig small{font-size:13px;opacity:.9}.metac tr.tot td{font-weight:700;border-top:2px solid var(--line)}body.ap .metac{display:none!important}.metac th:first-child,.metac td:first-child{min-width:120px}@media(max-width:640px){.mtbig{text-align:left;width:100%}}.mtuf{grid-column:span 3;background:var(--navy);color:#fff;border-radius:10px;border-left:5px solid var(--orange);padding:10px 14px;display:grid;gap:6px;align-content:start}.mtuf .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mtuf .mh span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.85}.mtuf .mh b{font-family:var(--fd);font-size:26px;color:#ffb066}.mtuf ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 16px}.mtuf li{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:3px}.mtuf li b{font-weight:700}.mtuf .cj{font-size:12px;opacity:.8}@media(max-width:640px){.mtuf{grid-column:1/-1}}
+#rxdesc .dsk{margin:12px 0}#rxdesc .dsind{margin:22px 0 0;font-size:24px;letter-spacing:.03em;color:var(--fg);border-top:3px solid var(--orange);padding-top:12px}#rxdesc td small.dsr{color:var(--orange-ink);font-weight:700}#rxdesc td small.dsq{font-weight:700;color:var(--fg)}#rxdesc td small.dsp{color:var(--fg)}#rxdesc .more{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--muted)}body.ap #rxdesc{display:none!important}
+body:not(.dsmode) #rxdesc,body.dsmode #vRx>section:not(.faixa):not(#rxhead):not(#rxdesc),body.dsmode #rxinds,body.dsmode #vRx>details{display:none!important}body:not(.pdmode) #rxped,body.pdmode #vRx>section:not(.faixa):not(#rxhead):not(#rxped),body.pdmode #rxinds,body.pdmode #vRx>details,body.pdmode #rxforn{display:none!important}#rxped .pdf{margin:6px 0 10px}#rxped .pdbusca{width:100%;max-width:420px;margin-bottom:10px}#rxped input.pdq{width:84px;font:inherit;font-size:16px;font-weight:700;padding:8px;border:2px solid var(--line);border-radius:8px;text-align:right}#rxped input.pdq:focus{border-color:var(--orange);outline:none}#rxped .pdfoot{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--card);border:2px solid var(--navy);border-radius:12px;padding:12px;margin-top:12px;display:grid;gap:8px;z-index:5}#rxped .pdtot{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}#rxped .pdtot b{font-size:22px;color:var(--orange-ink);margin-left:auto}#rxped .pdfoot label{display:grid;gap:2px;font-size:13px;color:var(--muted)}#rxped .pdbt{display:flex;gap:8px;flex-wrap:wrap}#rxped .pdsave{background:var(--orange);color:#13284a;border-color:var(--orange)}#pdmsg{font-weight:700;color:var(--orange-ink)}#rxped .pdnm{display:flex;gap:10px;align-items:center}#rxped .pdnm>span:last-child{display:grid;min-width:0}#rxped .pdph{flex:none;width:56px;height:56px;border-radius:8px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}#rxped .pdph img{max-width:52px;max-height:52px;object-fit:contain}#rxped .pdph:empty{background:var(--line);opacity:.4}#rxped .pdtop{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;margin:6px 0 10px}#rxped .pdtop .pdf{margin:0}#rxped .pdcn{flex:1 1 300px;margin:0;max-width:520px;display:grid;gap:6px;position:relative}#rxped .pdcn label{font-size:13px;color:var(--muted)}#rxped #pdcnpj{width:100%;font-size:17px;border:2px solid var(--orange)}#pdsug{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;display:grid;max-height:min(360px,55vh);overflow-y:auto;overscroll-behavior:contain;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 8px 20px rgba(0,0,0,.12)}#pdsug button{display:grid;text-align:left;font:inherit;background:transparent;border:0;border-radius:8px;padding:8px 10px;cursor:pointer;color:inherit;min-height:44px}#pdsug button:hover,#pdsug button:focus-visible{background:var(--line)}#pdsug button span{font-size:13px;color:var(--muted)}#pdsug small{padding:4px 10px;color:var(--muted)}#rxped .pdlj{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;border:2px solid #1a9e4a;border-radius:10px;padding:8px 12px}#rxped .pdlj span{font-size:12px;color:var(--muted);grid-column:1}#rxped .pdlj b,#rxped .pdlj small{grid-column:1}#rxped .pdlj button{grid-column:2;grid-row:1/span 3}#rxped .pdsm{display:block;font-size:11px;font-weight:500;color:var(--muted);line-height:1.3;white-space:normal;max-width:170px;margin-left:auto}#rxped td.pdds{min-width:130px;white-space:normal}#rxped .pddnf{margin:0 0 10px}#rxped .pddnf button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#13284a}#rxped .pddn b{font-size:inherit!important;margin:0!important}#rxped .pddn{flex-basis:100%;background:#fff4e5;border:1px solid var(--orange);border-radius:8px;padding:6px 10px;font-size:14px}.pdes{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.08)}.pdes.ok{background:#1a9e4a}.pdes.no{background:#d92d20}.pdes.pc{background:#f5b301}body.ap #tabs button[data-v="vDs"]{display:none}body.ap.dsmode #vRx::after{content:"Os descontos ficam escondidos no modo apresentação.";display:block;padding:24px;text-align:center;color:var(--muted)}
 th .so{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:4px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}th .so i{font-style:normal;color:var(--orange-ink);font-size:12px;opacity:.45}th .so.on i{opacity:1}th .so:focus-visible{outline:3px solid var(--orange-ink);outline-offset:2px}
 tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{background:var(--chip)}tr.mind td.nm b{font-size:15px}tr.mind .mtg{display:inline-block;width:18px;color:var(--orange-ink);font-weight:800}tr.mind td.nm small{display:block;font-weight:600;opacity:.75}tr.mcat td.nm{padding-left:30px}tr.mcat.off{display:none}tr.mind:focus-visible td{outline:3px solid var(--orange-ink);outline-offset:-3px}
 </style>
@@ -185,6 +187,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
   <button type="button" role="tab" data-v="vGeral" aria-selected="true">Visão geral</button>
   <button type="button" role="tab" data-v="vRx" aria-selected="false">Raio X do cliente</button>
   <button type="button" role="tab" data-v="vVz" aria-selected="false">Performance de mercado</button>
+  <button type="button" role="tab" data-v="vPd" aria-selected="false">Pedido</button>
 </nav>
 <main class="wrap" id="vGeral">
   <section class="ufres" id="ufres" aria-label="Clientes por UF"></section>
@@ -277,6 +280,8 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
     <div class="shead"><div><h2 class="sec disp" id="rxmestit">MÊS A MÊS POR CATEGORIA · 2026</h2><div class="secsub">Variação contra o mesmo mês de 2025. Dez/26 ainda parcial. Segue o filtro de indústria acima.</div></div></div>
     <div class="tbox rol" id="rxmes"></div>
   </section>
+  <section class="card" id="rxdesc" hidden></section>
+  <section class="card" id="rxped" hidden></section>
   <section class="card" id="rxatt"></section>
   <div id="rxinds" style="display:grid;gap:16px"></div>
   <details class="card regra">
@@ -736,15 +741,16 @@ function rxBoot() {
     if (b) { const v = b.dataset.v; if (b.dataset.rx === "rede") { RX.rede = v; RX.loja = ""; RX.uf = ""; } else { RX.loja = v; RX.rede = L[+v].rede; RX.uf = ""; } tab("vRx"); return; }
     const t = e.target.closest("button[data-all]"); if (t) { RX.open[t.dataset.all] = !RX.open[t.dataset.all]; rxRender(); }
   });
-  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
+  try { const P = new URLSearchParams(location.hash.slice(1)); const lj = P.get("loja"); if (lj) { const i = L.findIndex(l => l.cnpj === lj); if (i >= 0) { RX.loja = String(i); RX.rede = L[i].rede; RX.uf = ""; } } const ab = P.get("aba"); if (ab === "desc" && false) tab("vDs"); else if (ab === "pedido") tab("vPd"); else if (ab === "rx" || lj) tab("vRx"); else if (ab === "mercado") tab("vVz"); } catch (e) {}
   rxRender();
 }
 function tab(v) {
-  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === v)));
+  const v0 = v, dsT = v === "vDs", pdT = v === "vPd"; document.body.classList.toggle("dsmode", dsT); document.body.classList.toggle("pdmode", pdT); if (dsT || pdT) { v = "vRx"; RX.forn = ""; }
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.v === v0)));
   $("vGeral").hidden = v !== "vGeral"; $("vRx").hidden = v !== "vRx"; $("vVz").hidden = v !== "vVz";
   if (v === "vRx") rxRender();
   if (v === "vVz") vzRender();
-  try { window.__APPTAB && window.__APPTAB(v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
+  try { window.__APPTAB && window.__APPTAB(dsT ? "desc" : pdT ? "pedido" : v === "vRx" ? "rx" : v === "vVz" ? "mercado" : "geral"); } catch (e) {}
   window.scrollTo({ top: 0 });
 }
 function rxSelects() {
@@ -819,6 +825,217 @@ function mesTog(tr) {
 document.addEventListener("click", e => { const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) mesTog(tr); });
 document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const tr = e.target.closest && e.target.closest("#rxmes tr.mind"); if (tr) { e.preventDefault(); mesTog(tr); } });
 
+// ===== Descontos por indústria (aba Descontos) — injetado pelo build_app.py =====
+let DS = null, DSL = false, DSALL = {}, DSIDS = [];
+const dsP = (d, b) => b > 0 ? (d / b * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%" : "—";
+function dsLoad() { if (DSL) return; DSL = true; getJ("desc.json").then(d => { DS = d; dsRender(DSIDS); if (document.body.classList.contains("pdmode") && typeof pdRender === "function") pdRender(PD.ids); }).catch(() => { const el = $("rxdesc"); if (el) el.hidden = true; }); }
+function dsRender(ids) {
+  DSIDS = ids; const el = $("rxdesc"); if (!el) return;
+  if (!ids || !ids.length) { el.hidden = true; return; }
+  if (!DS) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:16px">Carregando os descontos…</div>`; dsLoad(); return; }
+  const A = {};
+  ids.forEach(i => { const x = DS.l[L[i].cnpj]; if (!x) return; for (const s in x) { const t = A[s] || (A[s] = Array.from({ length: 12 }, () => [0, 0, 0, 0])); x[s].forEach((c, m) => { if (c) for (let k = 0; k < 4; k++) t[m][k] += c[k]; }); } });
+  const sum = a => a.reduce((t, c) => [t[0] + c[0], t[1] + c[1], t[2] + c[2], t[3] + (c[3] || 0)], [0, 0, 0, 0]);
+  const k = (cls, lab, val, note) => `<div class="kpi ${cls}"><div class="lab">${lab}</div><div class="val disp">${val}</div><div class="note">${note}</div></div>`;
+  const unF = v => Math.round(v).toLocaleString("pt-BR");
+  const prc = c => c[3] > 0 ? "R$ " + ((c[0] - c[1] - c[2]) / c[3]).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "—";
+  // produto: quantidade, desconto e preço unitário com desconto; total: quantidade, desconto e valor bruto
+  const cell = (c, tot) => !c || !(c[0] > 0) ? `<td><span class="z" style="color:var(--ghost);font-weight:700">—</span></td>` : `<td><small class="dsq">${unF(c[3])} un</small><span class="v">${dsP(c[1] + c[2], c[0])}</span><small class="dsp">${tot ? short(c[0]) + " bruto" : prc(c) + "/un"}</small></td>`;
+  const row = (nm, a, y, cls) => `<tr class="${cls}"><td class="nm">${nm}</td>${a.map(c => cell(c, cls === "tot")).join("")}${cell(y, cls === "tot").replace("<td>", '<td style="background:var(--chip)">')}</tr>`;
+  const one = F => {
+    const N = NOMES[F] || F;
+    const rows = Object.entries(A).filter(([s]) => S[+s].forn === F).map(([s, a]) => ({ s: +s, a, y: sum(a) })).filter(r => r.y[0] > 0).sort((p, q) => q.y[0] - p.y[0]);
+    const hd = `<h3 class="dsind disp">${esc(N.toUpperCase())}</h3>`;
+    if (!rows.length) return hd + `<div class="empty" style="padding:12px 0">Sem compra ${esc(N)} com desconto registrado em 2026.</div>`;
+    const T = Array.from({ length: 12 }, (_, m) => rows.reduce((t, r) => [t[0] + r.a[m][0], t[1] + r.a[m][1], t[2] + r.a[m][2], t[3] + r.a[m][3]], [0, 0, 0, 0])), TY = sum(T);
+    const kp = `<div class="kpis dsk" style="grid-template-columns:repeat(3,minmax(0,1fr))">${k("main", "Desconto médio 2026", dsP(TY[1] + TY[2], TY[0]), `<span>sobre ${brl(TY[0])} de compra bruta · ${brl(TY[1] + TY[2])} de desconto</span>`)}${k("", "Investimento indústria", dsP(TY[1], TY[0]), `<span>${brl(TY[1])}</span>`)}${k("", "Investimento distribuidor", dsP(TY[2], TY[0]), `<span>${brl(TY[2])}</span>`)}</div>`;
+    const lim = DSALL[F] ? rows.length : 25;
+    const body = rows.slice(0, lim).map((r, ix) => { const x = S[r.s]; return row(`<b>${ix + 1}. ${esc(x.nome)}</b><small>EAN ${esc(x.ean)} · ${esc(titleCase(x.cat))}${x.cod ? " · cód " + esc(x.cod) : ""}</small>`, r.a, r.y, ""); }).join("");
+    return hd + kp + `<div class="tbox rol"><table><thead><tr><th>Produto</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>Ano</th></tr></thead><tbody>${row(`<b>Total ${esc(N)}</b><small>${rows.length} produtos com compra</small>`, T, TY, "tot")}${body}</tbody></table></div>${rows.length > 25 ? `<div class="more"><span>Mostrando ${lim} de ${rows.length}</span><button type="button" class="btn" data-dsall="${F}">${DSALL[F] ? "Mostrar menos" : "Mostrar todos"}</button></div>` : ""}`;
+  };
+  const fs = DS.forns.filter(F => !RX.forn || F === RX.forn);
+  const falta = Object.keys(NOMES).filter(f => !DS.forns.includes(f)).map(f => NOMES[f]);
+  el.hidden = false;
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">HISTÓRICO DE COMPRA COM % DE DESCONTO · 2026</h2><div class="secsub">Desconto médio do mês = (investimento da indústria + do distribuidor) ÷ valor bruto, somando as compras do mês (média ponderada pelo valor). Em cada mês: quantidade comprada (un), % de desconto e preço unitário com desconto. Na linha de total, no lugar do preço, vai o valor bruto. Dez/26 ainda parcial.${falta.length ? ` Ainda sem base de descontos: ${falta.join(", ")}.` : ""}</div></div></div>` + fs.map(one).join("");
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button[data-dsall]"); if (b) { DSALL[b.dataset.dsall] = !DSALL[b.dataset.dsall]; dsRender(DSIDS); } });
+// ===== Aba Pedido: digitação de pedidos por cliente e indústria — injetado pelo build_app.py =====
+const PDURL = "https://script.google.com/macros/s/AKfycby_p_SWKwTKGlMzlpP3weZwXTLJ9hfGJ5k44c0zF9HV-eZR-0moVkBz8WgPbdboEvcb/exec"; // endereço que recebe os pedidos (Apps Script da planilha); vazio = só salva no aparelho
+const PDLS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const PD = { forn: "", q: "", n: 60, ids: [], dr: PDLS.get("rnf_ped_rasc", {}), lj: PDLS.get("rnf_ped_loja", {}), dnf: PDLS.get("rnf_ped_dnf", 0) };
+const pdFmt = c => { const d = String(c || "").replace(/\D/g, "").padStart(14, "0"); return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"); };
+const pdLj = i => titleCase(L[i].fan) + " · " + titleCase(L[i].cid) + "/" + L[i].uf;
+const pdR = v => "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pdCli = ids => RX.loja !== "" ? { tipo: "loja", rede: L[+RX.loja].rede, cnpj: L[+RX.loja].cnpj, nome: titleCase(L[+RX.loja].fan) + " · " + titleCase(L[+RX.loja].cid) + "/" + L[+RX.loja].uf } : RX.rede ? pdRede(ids) : null;
+// pedido de rede: o vendedor escolhe a loja (CNPJ) que vai receber o pedido
+function pdRede(ids) {
+  if (ids.length === 1) PD.lj[RX.rede] = L[ids[0]].cnpj;
+  const i = ids.find(i => L[i].cnpj === PD.lj[RX.rede]);
+  return i != null ? { tipo: "rede", rede: RX.rede, cnpj: L[i].cnpj, nome: pdLj(i), li: i } : { tipo: "rede", rede: RX.rede, cnpj: "", nome: redeNome(RX.rede) };
+}
+function pdSug(v) {
+  const el = $("pdsug"); if (!el) return;
+  const d = (v || "").replace(/\D/g, ""), q = norm(v || "");
+  const num = d.length > 0 && /^[\d.\/\s-]+$/.test(v);
+  let m = PD.ids.map(i => { const cn = String(L[i].cnpj).padStart(14, "0"); if (num) { const p = cn.indexOf(d); return p >= 0 ? [i, p] : null; } return !q || norm(L[i].fan + " " + L[i].cid + " " + L[i].raz).includes(q) ? [i, 0] : null; }).filter(Boolean);
+  m.sort((a, b) => a[1] - b[1] || L[a[0]].fan.localeCompare(L[b[0]].fan));
+  const tot = m.length;
+  el.innerHTML = tot ? m.map(([i]) => `<button type="button" role="option" data-cnpj="${esc(L[i].cnpj)}"><b>${pdFmt(L[i].cnpj)}</b><span>${esc(pdLj(i))}</span></button>`).join("") : `<small>Nenhuma loja desta rede com esse CNPJ.</small>`;
+  el.hidden = false;
+}
+const pdKey = c => (c.tipo === "loja" ? c.cnpj : c.rede) + "|" + PD.forn + (PD.forn === "DANONE" ? "#" + PD.dnf : "");
+// preço: tabela da rodada (quando chegar) ou preço bruto médio 2026 da base de descontos, sem desconto
+// UF da loja do pedido (ou a UF mais comum da rede, enquanto o CNPJ não é escolhido)
+function pdUF() {
+  const c = pdCli(PD.ids); if (c && c.cnpj) { const i = L.findIndex(l => l.cnpj === c.cnpj); if (i >= 0) return L[i].uf; }
+  const n = {}; PD.ids.forEach(i => n[L[i].uf] = (n[L[i].uf] || 0) + 1); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+}
+// Danone: desconto por faixa do valor bruto do pedido Danone (R$ 250 / 500 / 1.000)
+function pdFaixa() {
+  const R = DS && DS.rod; if (!R) return -1; const c = pdCli(PD.ids); if (!c) return -1;
+  const dr = PD.dr[(c.tipo === "loja" ? c.cnpj : c.rede) + "|DANONE"] || {}; let b = 0;
+  for (const k in dr) { const p = pdVenda(+k); if (p) b += p.v * dr[k]; }
+  let f = -1; R.fx.forEach((v, i) => { if (b >= v) f = i; }); return f;
+}
+const pdNaRod = s => { const R = DS && DS.rod, e = pdE(s); return !!(R && (R.k[e] || R.dn[e])); };
+const pdE = s => String(S[s].ean).replace(/^0+/, "");
+// preço: bruto médio de 2026 (a planilha da rodada não traz preço); desconto da rodada = Nazária + indústria
+// CD da loja do pedido (ou o CD mais comum da rede)
+function pdCD() {
+  const c = pdCli(PD.ids); if (c && c.cnpj) { const i = L.findIndex(l => l.cnpj === c.cnpj); if (i >= 0) return L[i].cd; }
+  const n = {}; PD.ids.forEach(i => n[L[i].cd] = (n[L[i].cd] || 0) + 1); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "";
+}
+// preço venda Nazária do CD (tabela de 09/12); sem ele, média paga em 2026
+function pdVenda(s) {
+  const R = DS && DS.rod, v = R && R.pv && R.pv[pdE(s)], j = R && R.pvcd ? R.pvcd.indexOf(pdCD()) : -1;
+  if (v && j >= 0 && v[j] > 0) return { v: v[j], med: false };
+  const m = DS && DS.pr && DS.pr[s]; return m ? { v: m, med: true } : null;
+}
+function pdPreco(s) {
+  const pv = pdVenda(s); if (!pv) return null; const p = pv.v;
+  const R = DS.rod, e = pdE(s); let nz = 0, ind = 0, rod = false, nota = "";
+  if (R && R.dn[e]) { rod = true; ind = (R.dn[e][PD.dnf] || 0) * 100; }
+  else if (R && R.k[e]) { const u = R.k[e], t = u["*"] || u[pdUF()]; if (t) { rod = true; nz = t[0] * 100; ind = t[1] * 100; } else nota = "sem desconto da rodada para " + pdUF(); }
+  if (pv.med) nota = (nota ? nota + ". " : "") + "Preço venda: média paga em 2026 (fora da tabela do CD)";
+  return { br: p, nz, ind, ds: nz + ind, rod, nota };
+}
+const pdP = v => (+v.toFixed(2)).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+function pdRender(ids) {
+  PD.ids = ids; const el = $("rxped"); if (!el) return;
+  const c = pdCli(ids);
+  if (!c) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:20px">Escolha o cliente (rede ou loja) na faixa laranja acima para digitar o pedido.</div>`; return; }
+  if (!DS) { el.hidden = false; el.innerHTML = `<div class="empty" style="padding:16px">Carregando a tabela de preços…</div>`; dsLoad(); return; }
+  const FS = Object.keys(NOMES).filter(f => S.some(x => x.forn === f)); if (!PD.forn || !FS.includes(PD.forn)) PD.forn = FS[0];
+  const dr = PD.dr[pdKey(c)] || {};
+  // produtos do portfólio da indústria; primeiro os que o cliente mais compra
+  const inC = new Set(ids), cmp = {};
+  for (const r of F) if (inC.has(r[0])) cmp[r[1]] = (cmp[r[1]] || 0) + r[3];
+  const q = norm(PD.q || "");
+  const its = S.map((x, s) => s).filter(s => S[s].forn === PD.forn && (S[s].port || dr[s] || pdNaRod(s)) && (!q || S[s].key.includes(q)))
+    .sort((a, b) => (dr[b] ? 1 : 0) - (dr[a] ? 1 : 0) || (cmp[b] || 0) - (cmp[a] || 0) || (SKUL[b] || 0) - (SKUL[a] || 0));
+  const prov = true, RM = DS.rod && DS.rod.meta[PD.forn];
+  // estoque Nazária nos CDs que atendem o cliente: verde = tem em todos, amarelo = só em parte, vermelho = sem estoque
+  const cds = [...new Set(ids.map(i => L[i].cd).filter(Boolean))].sort();
+  const cdN = c => "CD " + titleCase(c.replace(/^NAZ\.\s*/, "")).replace(/^The$/, "Teresina");
+  const est = s => { if (!EST || !cds.length) return ""; const v = EST.e[s] || [], u = cds.map(c => v[EST.cds.indexOf(c)] || 0), k = u.filter(x => x > 0).length;
+    const cl = k === cds.length ? "ok" : k ? "pc" : "no", tx = cds.map((c, i) => cdN(c) + ": " + (u[i] > 0 ? Math.round(u[i]).toLocaleString("pt-BR") + " un" : "sem estoque")).join(" · ");
+    return `<i class="pdes ${cl}" role="img" aria-label="${cl === "no" ? "Sem estoque" : cl === "pc" ? "Estoque só em parte dos CDs" : "Tem estoque"}" title="${esc(tx)}"></i>`; };
+  const estTx = s => { if (!EST || !cds.length) return ""; const v = EST.e[s] || []; return " · " + cds.map(c => { const u = v[EST.cds.indexOf(c)] || 0; return cds.length > 1 ? cdN(c) + " " + (u > 0 ? Math.round(u).toLocaleString("pt-BR") + " un" : "sem estoque") : u > 0 ? "estoque " + Math.round(u).toLocaleString("pt-BR") + " un" : "sem estoque"; }).join(" · "); };
+  const row = s => { const x = S[s], p = pdPreco(s), qt = dr[s] || "";
+    const liq = p ? p.br * (1 - p.ds / 100) : 0;
+    return `<tr data-s="${s}"><td class="nm"><div class="pdnm">${IMG[s] ? `<span class="pdph"><img src="${IMG[s]}" alt="" loading="lazy"></span>` : `<span class="pdph"></span>`}<span><b>${est(s)}${esc(x.nome)}</b><small>EAN ${esc(x.ean)} · ${esc(titleCase(x.cat))}${x.cod ? " · cód " + esc(x.cod) : ""}${cmp[s] > 0 ? " · cliente comprou em 2026" : ""}${estTx(s)}</small></span></div></td>
+      <td>${p ? pdR(p.br) : "—"}</td><td class="pdds">${pdDsH(p)}</td><td class="pdlq"><b>${p ? pdR(liq) : "—"}</b></td>
+      <td><input class="pdq" type="number" inputmode="numeric" min="0" step="1" value="${qt}" aria-label="Quantidade de ${esc(x.nome)}"></td><td class="pdst">${qt && p ? pdR(liq * qt) : ""}</td></tr>`; };
+  const lim = Math.min(its.length, PD.n);
+  const sal = PDLS.get("rnf_ped", []);
+  el.hidden = false;
+  el.innerHTML = `<div class="shead"><div><h2 class="sec disp">DIGITAR PEDIDO</h2><div class="secsub">Pedido para <b>${esc(c.nome)}</b>. Escolha a indústria, digite as quantidades e toque em Salvar pedido.${EST && cds.length ? ` Estoque Nazária ${esc(EST.pos)}: <i class="pdes ok"></i>tem estoque · <i class="pdes no"></i>sem estoque${cds.length > 1 ? ` · <i class="pdes pc"></i>só em parte dos CDs` : ""}.` : ""}${prov ? ` <b>Preço venda:</b> tabela Nazária do ${esc(cdN(pdCD() || ""))}. <b>Desconto:</b> % total da rodada${PD.forn === "DANONE" ? "; a Danone tem um botão para cada pedido mínimo (R$ 250, 500 e 1.000), cada um com o seu desconto e preço final" : ""}${["KENVUE", "KIMBERLY"].includes(PD.forn) ? `; na ${NOMES[PD.forn]} o desconto vale para a UF da loja (${esc(pdUF())})` : ""}.` : ""}${RM ? `<br><b>${esc(NOMES[PD.forn])}:</b> ${esc(RM.painel)} · canal ${esc(RM.canal)} · vigência ${esc(RM.vig)}` : ""}</div></div></div>
+    <div class="pdtop"><div class="fchips pdf">${FS.map(f => f === "DANONE" && DS.rod ? DS.rod.fx.map((v, k) => `<button type="button" data-pdf="${f}" data-dnf="${k}" aria-pressed="${PD.forn === f && PD.dnf === k}">${NOMES[f]} ${v >= 1000 ? v.toLocaleString("pt-BR") : v.toLocaleString("pt-BR") + ",00"}</button>`).join("") : `<button type="button" data-pdf="${f}" aria-pressed="${PD.forn === f}">${NOMES[f]}</button>`).join("")}</div><div class="pdcn">${c.tipo === "loja" ? `<div class="pdlj"><span>Loja do pedido</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small></div>` : c.cnpj ? `<div class="pdlj"><span>Loja do pedido (CNPJ)</span><b>${esc(c.nome)}</b><small>CNPJ ${pdFmt(c.cnpj)}</small>${ids.length > 1 ? `<button type="button" class="btn" id="pdtroca">Trocar CNPJ</button>` : ""}</div>` : `<label for="pdcnpj"><b>CNPJ da loja do pedido</b> · ${ids.length} lojas na rede</label><input class="ctl" id="pdcnpj" inputmode="numeric" autocomplete="off" placeholder="Digite o CNPJ (ou o nome da loja)"><div id="pdsug" role="listbox" hidden></div>`}</div></div>
+    <input class="ctl pdbusca" id="pdq" type="search" placeholder="Buscar produto, EAN ou código" value="${esc(PD.q)}" aria-label="Buscar produto">
+    <div class="tbox rol pdtab"><table><thead><tr><th>Produto</th><th>Preço venda</th><th>Desconto</th><th>Preço c/ desconto</th><th>Qtd</th><th>Subtotal</th></tr></thead><tbody>${its.slice(0, lim).map(row).join("")}</tbody></table></div>
+    ${its.length > lim ? `<div class="more"><span>Mostrando ${lim} de ${its.length}</span><button type="button" class="btn" id="pdmais">Mostrar mais</button></div>` : ""}
+    <div class="pdfoot"><div class="pdtot" id="pdtot"></div>
+      <label>Vendedor <input class="ctl" id="pdvend" value="${esc(PDLS.get("rnf_vend", ""))}" placeholder="Seu nome"></label>
+      <label>Observação <input class="ctl" id="pdobs" placeholder="Condição, entrega…"></label>
+      <div class="pdbt"><button type="button" class="btn" id="pdlimpa">Limpar</button><button type="button" class="btn pdsave" id="pdsalva">Salvar pedido</button></div><div id="pdmsg" aria-live="polite"></div></div>
+    <h3 class="dsind disp">PEDIDOS SALVOS NESTE APARELHO (${sal.length})</h3>
+    ${sal.length ? `<div class="tbox"><table><thead><tr><th>Quando</th><th>Cliente</th><th>Indústria</th><th>Itens</th><th>Total</th><th>Situação</th></tr></thead><tbody>${sal.slice().reverse().map(o => `<tr><td>${new Date(o.ts).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</td><td class="nm"><b>${esc(o.cliente)}</b><small>${esc(o.vendedor || "")}</small></td><td>${esc(NOMES[o.forn] || o.forn)}</td><td>${o.itens.reduce((t, i) => t + i.qtd, 0)} un</td><td><b>${pdR(o.total)}</b></td><td>${o.env ? "✓ enviado" : PDURL ? "aguardando internet" : "salvo no aparelho"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty" style="padding:12px 0">Nenhum pedido salvo ainda.</div>`}
+    <div class="pdbt" style="margin-top:10px"><button type="button" class="btn" id="pdexp">Exportar Excel (todos os pedidos)</button>${PDURL ? `<button type="button" class="btn" id="pdenv">Enviar pendentes</button>` : ""}</div>`;
+  PD.fx = pdFaixa(); pdTot();
+  // fotos do catálogo chegam depois dos dados: redesenha uma vez quando carregarem (sem atrapalhar quem está digitando)
+  if (!Object.keys(IMG).length && !PD.imgT) PD.imgT = setInterval(() => { if (!Object.keys(IMG).length) return; clearInterval(PD.imgT); const a = document.activeElement; if (document.body.classList.contains("pdmode") && !(a && a.closest && a.closest("#rxped"))) pdRender(PD.ids); }, 800);
+}
+function pdDsH(p) {
+  if (!p) return "—";
+  if (!p.rod) return `0%<small class="pdsm">${p.nota && !p.nota.startsWith("Preço") ? esc(p.nota) : "fora da tabela da rodada" + (p.nota ? ". " + esc(p.nota) : "")}</small>`;
+  return `<b>${pdP(p.ds)}</b>${p.nota ? `<small class="pdsm">${esc(p.nota)}</small>` : ""}`;
+}
+// Danone: quando a faixa muda, atualiza desconto e preço das linhas visíveis
+function pdLinhas() {
+  document.querySelectorAll("#rxped tbody tr[data-s]").forEach(tr => { const s = +tr.dataset.s, p = pdPreco(s); if (!p || !tr.querySelector(".pdds")) return; const l = p.br * (1 - p.ds / 100), q = +tr.querySelector("input.pdq").value || 0;
+    tr.querySelector(".pdds").innerHTML = pdDsH(p); tr.querySelector(".pdlq").innerHTML = `<b>${pdR(l)}</b>`; tr.querySelector(".pdst").textContent = q ? pdR(l * q) : ""; });
+}
+function pdTot() {
+  const c = pdCli(PD.ids); if (!c) return; const dr = PD.dr[pdKey(c)] || {};
+  let un = 0, br = 0, lq = 0, n = 0;
+  for (const s in dr) { const p = pdPreco(+s), q = dr[s]; if (!q) continue; n++; un += q; if (p) { br += p.br * q; lq += p.br * (1 - p.ds / 100) * q; } }
+  let dnTx = "";
+  if (PD.forn === "DANONE" && DS && DS.rod) { const mn = DS.rod.fx[PD.dnf]; let b = 0; for (const k in dr) { const p = pdVenda(+k); if (p) b += p.v * dr[k]; }
+    dnTx = `<span class="pddn">Pedido Danone ${pdR(b)} (preço venda) · pedido mínimo R$ ${mn.toLocaleString("pt-BR")} · ${b >= mn ? "<b>✓ pedido mínimo atingido</b>" : `faltam <b>${pdR(mn - b)}</b>`}</span>`; }
+  const t = $("pdtot"); if (t) t.innerHTML = dnTx + `<span>${n} ${n === 1 ? "produto" : "produtos"} · ${un.toLocaleString("pt-BR")} un</span><span>Venda ${pdR(br)} · desconto ${pdR(br - lq)}</span><b>Total ${pdR(lq)}</b>`;
+}
+async function pdEnvia() {
+  if (!PDURL) return; const sal = PDLS.get("rnf_ped", []); let mud = false;
+  for (const o of sal) { if (o.env) continue; try { const r = await fetch(PDURL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(o) }); const t = r.ok ? await r.text() : ""; if (!/gravado|repetido/.test(t)) break; o.env = Date.now(); mud = true; } catch (e) { break; } }
+  if (mud) { PDLS.set("rnf_ped", sal); if (document.body.classList.contains("pdmode")) pdRender(PD.ids); }
+}
+function pdExporta() {
+  const sal = PDLS.get("rnf_ped", []); if (!sal.length) return;
+  const n = v => String(v.toFixed(2)).replace(".", ","), cs = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lin = [["Pedido", "Data", "Vendedor", "Cliente", "Rede", "CNPJ", "Indústria", "EAN", "Produto", "Qtd", "Preço venda", "Desconto total %", "Preço c/ desconto", "Total", "Observação"].join(";")];
+  sal.forEach(o => o.itens.forEach(i => lin.push([o.id, new Date(o.ts).toLocaleString("pt-BR"), o.vendedor, o.cliente, o.rede, o.cnpj, NOMES[o.forn] || o.forn, i.ean, i.nome, i.qtd, n(i.br), n(i.ds), n(i.liq), n(i.liq * i.qtd), o.obs].map(cs).join(";"))));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lin.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "pedidos_rodada_rnf_" + new Date().toISOString().slice(0, 10) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.closest || !t.closest("#rxped")) return;
+  if (t.id === "pdq") { PD.q = t.value; PD.n = 60; clearTimeout(PD.tq); PD.tq = setTimeout(() => { pdRender(PD.ids); const i = $("pdq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 300); return; }
+  if (t.id === "pdcnpj") { pdSug(t.value); return; }
+  if (t.id === "pdvend") { PDLS.set("rnf_vend", t.value.trim()); return; }
+  if (t.classList.contains("pdq")) {
+    const c = pdCli(PD.ids), k = pdKey(c), s = +t.closest("tr").dataset.s, q = Math.max(0, Math.floor(+t.value || 0));
+    const dr = PD.dr[k] || (PD.dr[k] = {}); if (q) dr[s] = q; else delete dr[s]; PDLS.set("rnf_ped_rasc", PD.dr);
+    const p = pdPreco(s); t.closest("tr").querySelector(".pdst").textContent = q && p ? pdR(p.br * (1 - p.ds / 100) * q) : ""; pdTot();
+  }
+});
+document.addEventListener("focusin", e => { if (e.target.id === "pdcnpj") pdSug(e.target.value); });
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("#rxped button"); if (!b) return;
+  if (b.dataset.pdf) { PD.forn = b.dataset.pdf; if (b.dataset.dnf) { PD.dnf = +b.dataset.dnf; PDLS.set("rnf_ped_dnf", PD.dnf); } PD.q = ""; PD.n = 60; pdRender(PD.ids); return; }
+  if (b.dataset.dnf) { PD.dnf = +b.dataset.dnf; PDLS.set("rnf_ped_dnf", PD.dnf); pdRender(PD.ids); return; }
+  if (b.dataset.cnpj) { PD.lj[RX.rede] = b.dataset.cnpj; PDLS.set("rnf_ped_loja", PD.lj); pdRender(PD.ids); return; }
+  if (b.id === "pdtroca") { delete PD.lj[RX.rede]; PDLS.set("rnf_ped_loja", PD.lj); pdRender(PD.ids); const i = $("pdcnpj"); if (i) { i.focus(); pdSug(""); } return; }
+  if (b.id === "pdmais") { PD.n += 100; pdRender(PD.ids); return; }
+  if (b.id === "pdexp") { pdExporta(); return; }
+  if (b.id === "pdenv") { pdEnvia(); return; }
+  const c = pdCli(PD.ids), k = pdKey(c);
+  if (b.id === "pdlimpa") { delete PD.dr[k]; PDLS.set("rnf_ped_rasc", PD.dr); pdRender(PD.ids); return; }
+  if (b.id === "pdsalva") {
+    const dr = PD.dr[k] || {}, m = $("pdmsg"), vend = ($("pdvend").value || "").trim();
+    const itens = Object.keys(dr).filter(s => dr[s] > 0).map(s => { const p = pdPreco(+s) || { br: 0, ds: 0 }; return { ean: S[+s].ean, nome: S[+s].nome, cod: S[+s].cod || "", qtd: dr[s], br: p.br, ds: p.ds, dnz: p.nz || 0, dind: p.ind || 0, liq: p.br * (1 - p.ds / 100) }; });
+    if (!itens.length) { m.textContent = "Digite a quantidade de pelo menos um produto."; return; }
+    if (!c.cnpj) { m.textContent = "Escolha o CNPJ da loja que vai receber o pedido (campo ao lado das indústrias)."; const i = $("pdcnpj"); if (i) { i.scrollIntoView({ block: "center" }); i.focus(); pdSug(i.value); } return; }
+    if (PD.forn === "DANONE" && DS.rod) { const mn = DS.rod.fx[PD.dnf], tb = itens.reduce((t, i) => t + i.br * i.qtd, 0); if (tb < mn) { m.textContent = `Pedido mínimo deste botão: R$ ${mn.toLocaleString("pt-BR")}. Faltam ${pdR(mn - tb)} (preço venda), ou use a Danone de pedido mínimo menor.`; return; } }
+    if (!vend) { m.textContent = "Coloque o seu nome no campo Vendedor."; $("pdvend").focus(); return; }
+    const o = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), vendedor: vend, cliente: c.nome, rede: c.rede, cnpj: c.cnpj, forn: PD.forn, obs: [PD.forn === "DANONE" && DS.rod ? "Danone pedido mínimo R$ " + DS.rod.fx[PD.dnf].toLocaleString("pt-BR") : "", ($("pdobs").value || "").trim(), window.__QUEM && window.__QUEM() ? "acesso: " + window.__QUEM() : ""].filter(Boolean).join(" · "), acesso: (window.__QUEM && window.__QUEM()) || "", itens, total: itens.reduce((t, i) => t + i.liq * i.qtd, 0) };
+    const sal = PDLS.get("rnf_ped", []); sal.push(o); PDLS.set("rnf_ped", sal);
+    delete PD.dr[k]; PDLS.set("rnf_ped_rasc", PD.dr); pdRender(PD.ids);
+    const m2 = $("pdmsg"); if (m2) m2.textContent = `✓ Pedido salvo: ${NOMES[o.forn]}${o.forn === "DANONE" && DS.rod ? " (pedido mín. R$ " + DS.rod.fx[PD.dnf].toLocaleString("pt-BR") + ")" : ""} · ${pdR(o.total)}.${PDURL ? " Enviando…" : ""}`;
+    pdEnvia();
+  }
+});
+window.addEventListener("online", pdEnvia); setTimeout(pdEnvia, 3000);
+
 function rxRender() { try { mtRx(); } catch (e) {}
   if (!LM) return;
   rxSelects();
@@ -873,6 +1090,8 @@ function rxRender() { try { mtRx(); } catch (e) {}
   const cnm = ck => { const [f, c] = ck.split("|"); const cn = c.startsWith("(") ? "Fora do portfólio" : c.length <= 3 ? c : titleCase(c); return `${esc(cn)}${vInd ? `<small>${esc(NOMES[f])}</small>` : ""}`; };
   $("rxmestit").textContent = `MÊS A MÊS POR CATEGORIA · 2026${RX.forn ? " · " + NOMES[RX.forn].toUpperCase() : ""}`;
   $("rxmes").innerHTML = cats.length ? `<table><thead><tr><th>${vInd ? "Indústria · categoria" : "Categoria"}</th>${ABR.map((a, i) => `<th${i === 11 ? ' style="color:var(--orange-ink)"' : ""}>${a}${i === 11 ? "*" : ""}</th>`).join("")}<th>${per}</th><th>Média/mês</th></tr></thead><tbody>${MESBODY(cats, vInd, row, cnm)}${cats.length > 1 ? row("Total", ctm, { media: mean26(ctm) }, "tot") : ""}</tbody></table>` : `<div class="empty" style="padding:16px">Sem compra para esse filtro.</div>`;
+  try { dsRender(ids); } catch (e) { console.error(e); }
+  try { if (document.body.classList.contains("pdmode")) pdRender(ids); } catch (e) { console.error(e); }
   // pontos de atenção
   const at = [];
   const queda = IND.filter(x => x.a25 > 0 && x.a26 < x.a25), zero = IND.filter(x => x.a26 <= 0);
