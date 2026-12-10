@@ -71,7 +71,8 @@
     // só a senha da Nati: atalho para a tela de pedidos realizados
     window.__PEDBTN = () => { if (!(ACC && ACC.perm) || /pedidos\.html$/.test(location.pathname) || document.getElementById("pedreal")) return;
       const q = document.createElement("button"); q.type = "button"; q.id = "pedreal"; q.textContent = "📋 Pedidos realizados";
-      q.style.cssText = b.style.cssText.replace("top:calc(env(safe-area-inset-top,0px) + 8px)", "top:calc(env(safe-area-inset-top,0px) + 54px)").replace("background:#ffd60a", "background:#ffffff");
+      // estilo próprio (o cssText lido do navegador vem normalizado e o replace falhava: o botão ficava em cima do Atualizar app)
+      q.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 54px);right:8px;z-index:70;background:#ffffff;color:#13284a;border:2px solid #13284a;border-radius:999px;padding:8px 14px;font:700 14px/1 'Barlow','Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer";
       q.addEventListener("click", () => { location.href = (location.pathname.includes("/v/") ? "" : "v/") + "pedidos.html"; });
       document.body.appendChild(q);
     };
