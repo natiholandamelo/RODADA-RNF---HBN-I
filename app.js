@@ -8,6 +8,7 @@
   const imp = raw => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   LS.del("rnf_k");
   let ACC = null; try { ACC = JSON.parse(LS.get("rnf_acc") || "null"); } catch (e) {}
+  window.__QUEM = () => (ACC && ACC.quem) || "";
   // prazo de acesso: passada a data, apaga a senha e os dados guardados neste aparelho
   const EXPG = 0; // prazo geral (vale também para aparelhos que entraram antes do prazo existir); senha pessoal (perm) não expira
   const vencido = a => a && !a.perm && ((a.exp && Date.now() >= a.exp) || (EXPG && Date.now() >= EXPG));
@@ -95,7 +96,11 @@
         const raw = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: SALT, iterations: ITER }, bk, 256);
         const nm = hex(await crypto.subtle.digest("SHA-256", raw)).slice(0, 24);
         let acc;
-        try { acc = await get("dados/acc/" + nm + ".bin", await imp(raw)); } catch (err) { m.textContent = navigator.onLine === false ? "Sem internet: na primeira vez o app precisa de conexão." : "Senha incorreta."; return; }
+        try { acc = await get("dados/acc/" + nm + ".bin", await imp(raw)); } catch (err) {
+          // celular costuma pôr a 1ª letra maiúscula: tenta também tudo minúsculo
+          if (pw !== pw.toLowerCase()) { try { const raw2 = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: SALT, iterations: ITER }, await crypto.subtle.importKey("raw", new TextEncoder().encode(pw.toLowerCase()), "PBKDF2", false, ["deriveBits"]), 256); acc = await get("dados/acc/" + hex(await crypto.subtle.digest("SHA-256", raw2)).slice(0, 24) + ".bin", await imp(raw2)); } catch (e2) {} }
+          if (!acc) { m.textContent = navigator.onLine === false ? "Sem internet: na primeira vez o app precisa de conexão." : "Senha incorreta."; return; }
+        }
         if (vencido(acc)) { m.textContent = "Acesso encerrado. O período de consulta da Rodada terminou."; return; }
         LS.del("rnf_fim"); ACC = acc; LS.set("rnf_acc", JSON.stringify(acc)); m.textContent = ""; go();
       } catch (err) { m.textContent = "Não foi possível entrar neste aparelho."; }
