@@ -9,6 +9,7 @@
   LS.del("rnf_k");
   let ACC = null; try { ACC = JSON.parse(LS.get("rnf_acc") || "null"); } catch (e) {}
   window.__QUEM = () => (ACC && ACC.quem) || "";
+  window.__ACC = () => ACC;
   // prazo de acesso: passada a data, apaga a senha e os dados guardados neste aparelho
   const EXPG = 1797044399000; // prazo geral (vale também para aparelhos que entraram antes do prazo existir); senha pessoal (perm) não expira
   const vencido = a => a && !a.perm && ((a.exp && Date.now() >= a.exp) || (EXPG && Date.now() >= EXPG));
@@ -66,6 +67,14 @@
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>Atualizar app';
     b.addEventListener("click", () => window.__UPDATEAPP());
     document.body.appendChild(b);
+    // só a senha da Nati: atalho para a tela de pedidos realizados
+    window.__PEDBTN = () => { if (!(ACC && ACC.perm) || /pedidos\.html$/.test(location.pathname) || document.getElementById("pedreal")) return;
+      const q = document.createElement("button"); q.type = "button"; q.id = "pedreal"; q.textContent = "📋 Pedidos realizados";
+      q.style.cssText = b.style.cssText.replace("top:calc(env(safe-area-inset-top,0px) + 8px)", "top:calc(env(safe-area-inset-top,0px) + 54px)").replace("background:#ffd60a", "background:#ffffff");
+      q.addEventListener("click", () => { location.href = (location.pathname.includes("/v/") ? "" : "v/") + "pedidos.html"; });
+      document.body.appendChild(q);
+    };
+    window.__PEDBTN();
   });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     const base = location.pathname.includes("/v/") ? "../" : "./";
@@ -102,7 +111,7 @@
           if (!acc) { m.textContent = navigator.onLine === false ? "Sem internet: na primeira vez o app precisa de conexão." : "Senha incorreta."; return; }
         }
         if (vencido(acc)) { m.textContent = "Acesso encerrado. O período de consulta da Rodada terminou."; return; }
-        LS.del("rnf_fim"); ACC = acc; LS.set("rnf_acc", JSON.stringify(acc)); m.textContent = ""; go();
+        LS.del("rnf_fim"); ACC = acc; LS.set("rnf_acc", JSON.stringify(acc)); m.textContent = ""; try { window.__PEDBTN && window.__PEDBTN(); } catch (e) {} go();
       } catch (err) { m.textContent = "Não foi possível entrar neste aparelho."; }
     });
   };

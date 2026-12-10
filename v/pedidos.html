@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pedidos realizados · HBN I - Rodada RNF/Salvador</title>
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="../icon-hbn-180.png"><link rel="icon" type="image/png" href="../icon-hbn-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HBN I - Rodada RNF/Salvador">
+<script src="../app.js"></script><script>window.__NEEDKEY("../index.html")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13284a;--orange:#f2862a;--orange-ink:#c25a00;--bg:#f3f5f9;--card:#fff;--line:#dfe4ec;--muted:#5d6b82;--ink:#13284a;--ok:#1a9e4a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1426;--card:#132240;--line:#24365a;--muted:#9fb0cc;--ink:#e9eef7;--orange-ink:#ffa257}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Barlow","Segoe UI",Arial,sans-serif;padding:0 16px calc(90px + env(safe-area-inset-bottom,0px))}
+header{background:var(--navy);color:#fff;margin:0 -16px 16px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;border-bottom:4px solid var(--orange)}
+header small{display:block;opacity:.8;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0}
+h1{font-size:30px}h2{font-size:20px;margin:22px 0 8px}
+.wrap{max-width:1150px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.bar .st{color:var(--muted);font-size:14px}.bar .st b{color:var(--ink)}
+button{font:inherit;font-weight:700;border:2px solid var(--navy);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button.pri{background:var(--orange);border-color:var(--orange);color:#13284a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi b{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1.1}
+.kpi.big b{color:var(--orange-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 18px}
+.tbox{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td small{display:block;color:var(--muted);font-size:12px}
+tr.ped{cursor:pointer}tr.ped:hover{background:rgba(242,134,42,.08)}
+tr.it td{background:rgba(19,40,74,.04);font-size:13px}
+.msg{background:var(--card);border:2px solid var(--orange);border-radius:12px;padding:14px;margin:10px 0}
+.empty{color:var(--muted);padding:16px}
+.fl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.fl select,.fl input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+</style></head>
+<body>
+<header><div class="wrap"><small>Rede Nossa Farma · Rodada de Negócios · Salvador</small><h1>Pedidos realizados</h1></div></header>
+<main class="wrap">
+  <div class="bar"><button type="button" class="pri" id="rf">Atualizar agora</button><button type="button" id="vt">Voltar ao app</button><span class="st" id="st">Carregando…</span></div>
+  <div id="out"></div>
+</main>
+<script>
+(() => {
+  const URLP = "https://script.google.com/macros/s/AKfycby_p_SWKwTKGlMzlpP3weZwXTLJ9hfGJ5k44c0zF9HV-eZR-0moVkBz8WgPbdboEvcb/exec";
+  const A = window.__ACC ? window.__ACC() : null;
+  const out = document.getElementById("out"), st = document.getElementById("st");
+  document.getElementById("vt").onclick = () => { location.href = "../index.html"; };
+  if (!A || !A.perm) { out.innerHTML = '<div class="msg">Esta tela é só para a senha da Nati.</div>'; st.textContent = ""; document.getElementById("rf").hidden = true; return; }
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const R = v => "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const N = v => (+v || 0).toLocaleString("pt-BR");
+  const hora = d => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let F = { forn: "", vend: "" }, aberto = new Set(), ultimo = null;
+  // colunas da planilha: 0 pedido,1 recebido,2 data,3 vendedor,4 cliente,5 rede,6 cnpj,7 indústria,8 ean,9 cod,10 produto,11 qtd,12 preço,13 desc,14 liq,15 total,16 obs
+  function industria(r) { const m = String(r[16] || "").match(/Danone pedido mínimo R\$ ([\d.]+)/); return m ? "Danone " + (m[1].length > 3 ? m[1] : m[1] + ",00") : r[7]; }
+  function acesso(r) { const m = String(r[16] || "").match(/acesso: (Colaborador \d+)/); return m ? m[1] : ""; }
+  function grupo(rows, key) { const g = new Map(); rows.forEach(r => { const k = key(r) || "—"; const o = g.get(k) || { k, ped: new Set(), un: 0, br: 0, tot: 0 }; o.ped.add(r[0]); o.un += +r[11] || 0; o.br += (+r[12] || 0) * (+r[11] || 0); o.tot += +r[15] || 0; g.set(k, o); }); return [...g.values()].sort((a, b) => b.tot - a.tot); }
+  function tab(t, rows, col) { if (!rows.length) return ""; return `<h2>${t}</h2><div class="tbox"><table><thead><tr><th>${col}</th><th>Pedidos</th><th>Unidades</th><th>Desconto</th><th>Total</th></tr></thead><tbody>${rows.map(o => `<tr><td><b>${esc(o.k)}</b></td><td>${o.ped.size}</td><td>${N(o.un)}</td><td>${o.br ? ((1 - o.tot / o.br) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—"}</td><td><b>${R(o.tot)}</b></td></tr>`).join("")}</tbody></table></div>`; }
+  function draw(d) {
+    if (!d) { out.innerHTML = '<div class="empty">Ainda sem dados.</div>'; return; }
+    let rows = d.rows || [];
+    const forns = [...new Set(rows.map(industria))].sort(), vends = [...new Set(rows.map(r => r[3]))].sort();
+    if (F.forn) rows = rows.filter(r => industria(r) === F.forn);
+    if (F.vend) rows = rows.filter(r => r[3] === F.vend);
+    const peds = new Map(); rows.forEach(r => { const o = peds.get(r[0]) || { id: r[0], quando: r[2] || r[1], vend: r[3], cli: r[4], rede: r[5], cnpj: String(r[6] || "").replace(/^'/, ""), ind: industria(r), ac: acesso(r), obs: r[16], it: [], tot: 0, un: 0 }; o.it.push(r); o.tot += +r[15] || 0; o.un += +r[11] || 0; peds.set(r[0], o); });
+    const lst = [...peds.values()].sort((a, b) => new Date(b.quando) - new Date(a.quando));
+    const tot = lst.reduce((t, o) => t + o.tot, 0), un = lst.reduce((t, o) => t + o.un, 0), cl = new Set(lst.map(o => o.cnpj || o.cli)).size;
+    out.innerHTML = `<div class="fl"><select id="ff" aria-label="Indústria"><option value="">Todas as indústrias</option>${forns.map(f => `<option${f === F.forn ? " selected" : ""}>${esc(f)}</option>`).join("")}</select><select id="fv" aria-label="Vendedor"><option value="">Todos os vendedores</option>${vends.map(f => `<option${f === F.vend ? " selected" : ""}>${esc(f)}</option>`).join("")}</select></div>
+      <div class="kpis"><div class="kpi big"><span>Total vendido</span><b>${R(tot)}</b></div><div class="kpi"><span>Pedidos</span><b>${N(lst.length)}</b></div><div class="kpi"><span>Unidades</span><b>${N(un)}</b></div><div class="kpi"><span>Lojas (CNPJ)</span><b>${N(cl)}</b></div><div class="kpi"><span>Último pedido</span><b style="font-size:22px">${lst[0] ? hora(lst[0].quando) : "—"}</b></div></div>
+      ${tab("Por indústria", grupo(rows, industria), "Indústria")}
+      <div class="grid"><div>${tab("Por vendedor", grupo(rows, r => r[3]), "Vendedor")}</div><div>${tab("Por cliente (rede)", grupo(rows, r => r[5]), "Rede")}</div></div>
+      <h2>Últimos pedidos (toque para ver os itens)</h2>
+      ${lst.length ? `<div class="tbox"><table><thead><tr><th>Quando · loja</th><th>Indústria</th><th>Vendedor</th><th>Itens</th><th>Total</th></tr></thead><tbody>${lst.map(o => `<tr class="ped" data-id="${esc(o.id)}" tabindex="0"><td><b>${esc(o.cli)}</b><small>${hora(o.quando)}${o.cnpj ? " · CNPJ " + esc(o.cnpj) : ""}${o.obs ? " · " + esc(o.obs) : ""}</small></td><td>${esc(o.ind)}</td><td>${esc(o.vend)}${o.ac ? `<small>${esc(o.ac)}</small>` : ""}</td><td>${o.it.length} · ${N(o.un)} un</td><td><b>${R(o.tot)}</b></td></tr>${aberto.has(o.id) ? o.it.map(r => `<tr class="it"><td>${esc(r[10])}<small>EAN ${esc(r[8])}</small></td><td>${N(r[11])} un</td><td>${R(r[12])}</td><td>${((+r[13] || 0) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</td><td>${R(r[15])}</td></tr>`).join("") : ""}`).join("")}</tbody></table></div>` : '<div class="empty">Nenhum pedido ainda.</div>'}`;
+    document.getElementById("ff").onchange = e => { F.forn = e.target.value; draw(ultimo); };
+    document.getElementById("fv").onchange = e => { F.vend = e.target.value; draw(ultimo); };
+  }
+  out.addEventListener("click", e => { const tr = e.target.closest("tr.ped"); if (!tr) return; const id = tr.dataset.id; aberto.has(id) ? aberto.delete(id) : aberto.add(id); draw(ultimo); });
+  out.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr.ped")) { e.preventDefault(); e.target.click(); } });
+  async function carrega() {
+    st.textContent = "Atualizando…";
+    try {
+      const r = await fetch(URLP + "?acao=lista&t=" + encodeURIComponent(A.tok || "") + "&_=" + Date.now());
+      const d = await r.json();
+      if (!d.ok) { st.innerHTML = "A planilha recusou a consulta. Falta atualizar o código do Apps Script (veja a mensagem do Claude)."; if (ultimo) draw(ultimo); return; }
+      ultimo = d; LS.set("rnf_pedidos_lista", d); draw(d);
+      st.innerHTML = `Atualizado às <b>${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</b> · atualiza sozinho a cada 30 segundos`;
+    } catch (e) {
+      const c = LS.get("rnf_pedidos_lista"); if (c) { ultimo = c; draw(c); }
+      st.innerHTML = `Sem conexão com a planilha${c ? ` · mostrando os dados de ${hora(c.agora)}` : ""}. Tenta de novo sozinho.`;
+    }
+  }
+  document.getElementById("rf").onclick = carrega;
+  ultimo = LS.get("rnf_pedidos_lista"); if (ultimo) draw(ultimo);
+  carrega(); setInterval(() => { if (document.visibilityState === "visible") carrega(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") carrega(); });
+})();
+</script>
+</body></html>
