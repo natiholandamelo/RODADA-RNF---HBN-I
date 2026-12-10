@@ -10,7 +10,7 @@
   let ACC = null; try { ACC = JSON.parse(LS.get("rnf_acc") || "null"); } catch (e) {}
   window.__QUEM = () => (ACC && ACC.quem) || "";
   // prazo de acesso: passada a data, apaga a senha e os dados guardados neste aparelho
-  const EXPG = 0; // prazo geral (vale também para aparelhos que entraram antes do prazo existir); senha pessoal (perm) não expira
+  const EXPG = 1797044399000; // prazo geral (vale também para aparelhos que entraram antes do prazo existir); senha pessoal (perm) não expira
   const vencido = a => a && !a.perm && ((a.exp && Date.now() >= a.exp) || (EXPG && Date.now() >= EXPG));
   const encerra = () => { LS.del("rnf_acc"); LS.set("rnf_fim", "1"); try { caches.keys().then(ks => ks.filter(k => k.startsWith("rnf-")).forEach(k => caches.delete(k))); } catch (e) {} };
   if (vencido(ACC)) { encerra(); ACC = null; }
