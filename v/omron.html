@@ -203,6 +203,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
       <select class="ctl" id="uf" aria-label="UF" style="width:120px"></select>
       <select class="ctl" id="rede" aria-label="Rede"></select>
       <select class="ctl" id="loja" aria-label="Loja"></select>
+      <select class="ctl" id="eq" aria-label="Equipe dedicada" hidden></select>
       <input class="ctl" id="q" type="search" placeholder="Buscar SKU, EAN ou cód. Nazária…" aria-label="Buscar SKU" autocomplete="off">
     </div>
     <div class="frow">
@@ -291,7 +292,7 @@ tr.mind td{cursor:pointer;background:var(--chip)}.tbox.rol tr.mind td.nm{backgro
     <p><b>Meta mínima mensal</b>: o maior valor entre a média mensal de jan a nov/26 e a média dos últimos 3 meses fechados (set a nov/26), arredondado para cima em R$ 100. É o que o cliente já compra hoje, sem crescer.</p>
     <p><b>Potencial mensal</b>: nº de lojas do cliente × compra mensal por loja das 25% melhores lojas da mesma UF naquela indústria (só lojas que compram). Se o cliente já está acima dessa referência, o potencial fica igual à meta mínima.</p>
     <p><b>Meta sugerida</b>: meta mínima + 25% da distância até o potencial.</p>
-    <p><b>Nunca comprou</b>: SKUs do portfólio atual sem nenhuma compra do cliente de jan/25 a dez/26, ordenados por quantas lojas da RNF compram o item. Nas três listas (SKUs mais fortes, Parou ou caiu e Nunca comprou) só entram SKUs com estoque em todos os CDs que atendem o cliente (se faltar em qualquer um, o SKU sai). Fotos ilustrativas do Catálogo HBN I nas três listas.</p>
+    <p><b>Nunca comprou</b>: SKUs do portfólio atual sem nenhuma compra do cliente de jan/25 a dez/26, ordenados por quantas lojas compram o item. Nas três listas (SKUs mais fortes, Parou ou caiu e Nunca comprou) só entram SKUs com estoque em todos os CDs que atendem o cliente (se faltar em qualquer um, o SKU sai). Fotos ilustrativas do Catálogo HBN I nas três listas.</p>
     <p><b>Estoque</b>: posição do estoque Nazária (exportação de 11/12/2026) no CD que atende as lojas do cliente, em unidades (valor em estoque ÷ preço de venda do CD). Recife soma o CD 09 e o HB Rec; Alagoas soma o CD 10 e o AL HB; Teresina soma o THE e o THE HB.</p>
   </details>
 </main>
@@ -369,12 +370,12 @@ const norm = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase
 
 let IMG = {}, EST = null, NLG = 0;
 let UFS, D, L, S, F, NL, NS, COMP, SKUG, SKUL, REDES, GI;
-const ST = { vm:"res", ufx:{}, nH:30, uu:false, uf:"", forn:"", rede:"", loja:"", div:"", cat:"", fran:"", tipo:"", q:"", port:false, gby:"rede", nS:25, nG:40, nO:40 };
+const ST = { vm:"res", ufx:{}, nH:30, uu:false, uf:"", forn:"", rede:"", loja:"", div:"", cat:"", fran:"", tipo:"", q:"", port:false, gby:"rede", eq:"", nS:25, nG:40, nO:40 };
 
 loadData().then(d => { if (!d) return; D = d; boot(); window.__GETJ("../dados/omron_tm/metas.json.bin").then(m => { MT = m; mtGeral(); mtRx(); }).catch(() => {}); getJ("mk.json").then(m => { if (window.__CIDS) m = Object.assign({}, m, { r: m.r.filter(r => window.__CIDS.has(r[0])) }); MKM = m.meses; MKATE = m.ate; MK = (D.iqc || []).map(() => new Map()); m.r.forEach(r => MK[r[0]].set(r[1], [r[2] / m.meses, r[3] / m.meses])); if (LF && !$("vVz").hidden) vzRender(); }).catch(() => {}); getJ("est.json").then(m => { EST = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); getJ("imgs.json").then(m => { IMG = m; if ($("rxinds").innerHTML) rxRender(); }).catch(() => {}); }).catch(() => { $("load").textContent = "Não foi possível carregar a base. Recarregue a página."; });
 
 function boot() {
-  L = D.lojas.map(x => ({ cnpj:x[0], rede:x[1], fan:x[2], raz:x[3], cid:x[4], uf:x[5], ativo:x[6], ger:x[7] || "", cd:x[8] || "" }));
+  L = D.lojas.map((x, __i) => ({ cnpj:x[0], rede:x[1], fan:x[2], raz:x[3], cid:x[4], uf:x[5], ativo:x[6], ger:x[7] || "", cd:x[8] || "", eq: D.leq ? D.leq[__i] : -1 }));
   S = D.sku.map(x => ({ forn:x[0], ean:x[1], nome:x[2], div:x[3], cat:x[4], fran:x[5], tipo:x[6], cod:x[7], port:x[8], key:norm(x[2]+" "+x[1]+" "+x[7]) }));
   F = D.f; NL = L.length; NS = S.length; COMP = D.comp;
   GI = D.grps.map(g => { const p = g.split("|"); return { forn:p[0], div:p[1], cat:p[2] }; });
@@ -385,15 +386,16 @@ function boot() {
   NLG = D.glob ? D.glob.nl : NL;
   REDES = [...new Set(L.map(l => l.rede))].sort(); UFS = [...new Set(L.map(l => l.uf))].sort();
   if (MREDE) { document.body.classList.add("modo-rede"); document.title = "Visão do cliente · " + redeNome(MREDE); $("tabs").insertAdjacentHTML("beforebegin", ""); if (MODO.cli) $("sub").insertAdjacentHTML("afterend", `<button type="button" class="btn troca" id="troca">Trocar cliente</button>`); }
-  if (MIND) document.title = "Visão " + NOMES[MIND] + " · Rodada RNF";
+  if (MIND) document.title = "Visão " + NOMES[MIND] + " · Dashboard HBN I";
   if (MIND) { $("gby").innerHTML = VMB; $("gby").setAttribute("aria-label", "Formato"); $("uun").insertAdjacentHTML("beforebegin", `<div class="seg" id="uvm" role="group" aria-label="Formato">${VMB}</div>`); ["gby", "uvm"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("button[data-vm]"); if (!b) return; ST.vm = b.dataset.vm; document.querySelectorAll("button[data-vm]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.vm === ST.vm))); update(); })); }
   if (MREDE) document.querySelector("header h1").textContent = redeNome(MREDE).toUpperCase(); if (MIND) document.querySelector("header h1").textContent = "VISÃO " + NOMES[MIND].toUpperCase() + " · TODOS OS CLIENTES";
   $("sub").textContent = `${MREDE ? "Visão do cliente · " : MIND ? `Visão ${NOMES[MIND]} · ` : ""}${MREDE ? "" : `${REDES.length} redes · `}${NL} lojas · ${Object.keys(NOMES).length} ${Object.keys(NOMES).length > 1 ? "indústrias" : "indústria"} · ${S.filter(s => s.port).length} SKUs no portfólio · comparação jan–${ABR[COMP-1].toLowerCase()} 2026 x 2025`;
   if ($("troca")) $("troca").addEventListener("click", () => { location.hash = ""; location.reload(); });
+  $("eq").addEventListener("change", () => { ST.eq = $("eq").value; ST.rede = ""; ST.loja = ""; resetPage(); update(); });
   ["uf","forn","rede","loja","div","cat","fran","tipo"].forEach(k => $(k).addEventListener("change", () => { ST[k] = $(k).value; resetDown(k); update(); }));
   $("q").addEventListener("input", () => { ST.q = norm($("q").value.trim()); resetPage(); update(); });
   $("port").addEventListener("change", () => { ST.port = $("port").checked; resetPage(); update(); });
-  $("limpar").addEventListener("click", () => { Object.assign(ST, { uf:"", forn:"", rede:"", loja:"", div:"", cat:"", fran:"", tipo:"", q:"", port:false }); $("q").value = ""; $("port").checked = false; resetPage(); update(); });
+  $("limpar").addEventListener("click", () => { Object.assign(ST, { eq:"", uf:"", forn:"", rede:"", loja:"", div:"", cat:"", fran:"", tipo:"", q:"", port:false }); $("q").value = ""; $("port").checked = false; resetPage(); update(); });
   $("gby").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (!b) return; ST.gby = b.dataset.g; ST.nG = 40; document.querySelectorAll("#gby button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); update(); });
   $("utab").addEventListener("click", e => { const b = e.target.closest("button[data-ufx]"); if (!b) return; const u = b.dataset.ufx; ST.ufx[u] = !ST.ufx[u]; update(); });
   ["gtab","utab","htab"].forEach(id => $(id).addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; ST[k] = b.dataset.v; if (k === "loja") { ST.rede = L[+b.dataset.v].rede; ST.uf = L[+b.dataset.v].uf; } resetDown(k); const nx = { uf:"rede", rede:"loja", forn:"div", div:"cat", cat:"fran", fran:"tipo" }[k]; if (nx) setG(nx); update(); window.scrollTo({ top: $("kpis").offsetTop - 10, behavior:"smooth" }); }));
@@ -447,7 +449,8 @@ function resetDown(k) {
 
 // ---------- filtros ----------
 const skuOk = (s, skip) => (!ST.forn || s.forn === ST.forn) && (skip === "div" || !ST.div || s.div === ST.div) && (skip === "cat" || !ST.cat || s.cat === ST.cat) && (skip === "fran" || !ST.fran || s.fran === ST.fran) && (skip === "tipo" || !ST.tipo || s.tipo === ST.tipo) && (!ST.port || s.port) && (!ST.q || s.key.includes(ST.q));
-const lojaOk = l => (!ST.uf || L[l].uf === ST.uf) && (!ST.rede || L[l].rede === ST.rede) && (ST.loja === "" || l === +ST.loja);
+const eqOk = l => !ST.eq || (ST.eq === "*" ? L[l].eq >= 0 : ST.eq === "-" ? L[l].eq < 0 : ST.eq[0] === "s" ? L[l].eq >= 0 && D.eqv[L[l].eq][0] === ST.eq.slice(2) : L[l].eq === +ST.eq.slice(2));
+const lojaOk = l => eqOk(l) && (!ST.uf || L[l].uf === ST.uf) && (!ST.rede || L[l].rede === ST.rede) && (ST.loja === "" || l === +ST.loja);
 function fillSel(id, label, vals, cur, fmt) {
   const el = $(id);
   el.innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option value="${esc(v[0])}"${String(v[0]) === String(cur) ? " selected" : ""}>${esc(fmt ? fmt(v) : v[0])}</option>`).join("");
@@ -456,9 +459,16 @@ function fillSel(id, label, vals, cur, fmt) {
 function selects() {
   fillSel("forn", "Todos os fornecedores", Object.keys(NOMES).map(k => [k]), ST.forn, v => NOMES[v[0]]);
   fillSel("uf", "Todas as UFs", UFS.map(u => [u]), ST.uf, v => `${v[0]} (${L.filter(l => l.uf === v[0]).length} lojas)`);
-  fillSel("rede", ST.uf ? `Todas as redes ${ST.uf}` : "Todas as redes", REDES.filter(r => !ST.uf || L.some(l => l.rede === r && l.uf === ST.uf)).map(r => [r]), ST.rede, v => redeNome(v[0]));
-  const lj = L.map((l, i) => [i, l]).filter(x => (!ST.rede || x[1].rede === ST.rede) && (!ST.uf || x[1].uf === ST.uf)).sort((a, b) => a[1].uf.localeCompare(b[1].uf) || a[1].fan.localeCompare(b[1].fan));
+  if (!window.__RUF) { window.__RUF = {}; L.forEach(l => (window.__RUF[l.rede] || (window.__RUF[l.rede] = new Set())).add(l.uf)); }
+  const __re = ST.eq ? new Set(L.filter((l, i) => eqOk(i)).map(l => l.rede)) : null;
+  fillSel("rede", ST.uf ? `Todas as redes ${ST.uf}` : "Todas as redes", REDES.filter(r => (!ST.uf || window.__RUF[r].has(ST.uf)) && (!__re || __re.has(r))).map(r => [r]), ST.rede, v => redeNome(v[0]));
+  const lj = L.map((l, i) => [i, l]).filter(x => (!ST.rede || x[1].rede === ST.rede) && (!ST.uf || x[1].uf === ST.uf) && eqOk(x[0])).sort((a, b) => a[1].uf.localeCompare(b[1].uf) || a[1].fan.localeCompare(b[1].fan));
   fillSel("loja", ST.rede ? `Rede toda (${lj.length} lojas)` : `Todas as lojas (${lj.length})`, lj, ST.loja, v => `${v[1].uf} · ${titleCase(v[1].fan)} · ${titleCase(v[1].cid)}`);
+  if (D.eqv) { const el = $("eq"); el.hidden = false; const sups = [...new Set(D.eqv.map(v => v[0]))].sort(), n = L.filter(l => l.eq >= 0).length;
+    el.innerHTML = `<option value="">Todos os clientes (equipe ou não)</option><option value="*"${ST.eq === "*" ? " selected" : ""}>Equipe dedicada HBN1 (${n} lojas)</option><option value="-"${ST.eq === "-" ? " selected" : ""}>Fora da equipe dedicada</option>`
+      + `<optgroup label="Supervisor">${sups.map(s => `<option value="s:${esc(s)}"${ST.eq === "s:" + s ? " selected" : ""}>${esc(s)}</option>`).join("")}</optgroup>`
+      + `<optgroup label="Vendedor">${D.eqv.map((v, i) => [v, i]).sort((a, b) => a[0][1].localeCompare(b[0][1])).map(([v, i]) => `<option value="v:${i}"${ST.eq === "v:" + i ? " selected" : ""}>${esc(v[1])}</option>`).join("")}</optgroup>`;
+    el.classList.toggle("on", !!ST.eq); }
   const opts = k => [...new Set(S.filter(s => s.forn && skuOk(s, k)).map(s => s[k]))].sort((a, b) => (a[0] === "(") - (b[0] === "(") || a.localeCompare(b)).map(v => [v]);
   fillSel("div", "Todas as divisões", opts("div"), ST.div);
   fillSel("cat", "Todas as categorias", opts("cat"), ST.cat);
@@ -709,9 +719,9 @@ function opps(sb, sOk, nLojas) {
   const idx = []; for (let i = 0; i < NS; i++) if (sOk[i] && S[i].port && !(sb[i] > 0)) idx.push(i);
   idx.sort((x, y) => SKUL[y] - SKUL[x] || SKUG[y] - SKUG[x]);
   const quem = ST.loja !== "" ? titleCase(L[+ST.loja].fan) : redeNome(ST.rede);
-  $("osub").textContent = `${idx.length} SKUs do portfólio atual que ${quem} não comprou em 2026, ordenados pelo quanto as outras lojas da RNF compram. Bom ponto para pedir positivação.`;
-  const body = idx.slice(0, ST.nO).map(i => `<tr>${skuCells(i)}<td><span class="v">${SKUL[i]} de ${NLG}</span><small>${pct(SKUL[i] / NLG)} das lojas RNF compram</small></td><td><span class="v">${short(SKUG[i])}</span><small>compra RNF 2026</small></td></tr>`).join("");
-  $("otab").innerHTML = idx.length ? `<table><thead><tr><th>SKU</th><th style="text-align:left">Categoria · franquia · tipo</th><th>Lojas RNF que compram</th><th>Compra RNF</th></tr></thead><tbody>${body}</tbody></table>` : `<div class="empty" style="padding:16px">Compra todo o portfólio filtrado.</div>`;
+  $("osub").textContent = `${idx.length} SKUs do portfólio atual que ${quem} não comprou em 2026, ordenados pelo quanto as outras lojas compram. Bom ponto para pedir positivação.`;
+  const body = idx.slice(0, ST.nO).map(i => `<tr>${skuCells(i)}<td><span class="v">${SKUL[i]} de ${NLG}</span><small>${pct(SKUL[i] / NLG)} das lojas compram</small></td><td><span class="v">${short(SKUG[i])}</span><small>compra clientes 2026</small></td></tr>`).join("");
+  $("otab").innerHTML = idx.length ? `<table><thead><tr><th>SKU</th><th style="text-align:left">Categoria · franquia · tipo</th><th>Lojas que compram</th><th>Compra clientes</th></tr></thead><tbody>${body}</tbody></table>` : `<div class="empty" style="padding:16px">Compra todo o portfólio filtrado.</div>`;
   $("omore").innerHTML = idx.length > ST.nO ? `<span>Mostrando ${ST.nO} de ${idx.length}</span><button class="btn" data-more="nO" type="button">Mostrar mais</button>` : "";
 }
 // ================= RAIO X DO CLIENTE =================
@@ -1004,7 +1014,7 @@ function pdModelo() {
   for (const r of F) if (inC.has(r[0])) cmp[r[1]] = (cmp[r[1]] || 0) + r[3];
   const cds = [...new Set(PD.ids.map(i => L[i].cd).filter(Boolean))], estU = s => { if (!EST || !cds.length) return ""; const v = EST.e[s] || []; return Math.round(cds.reduce((t, cd) => t + (v[EST.cds.indexOf(cd)] || 0), 0)); };
   const nm = pdNomeF({ forn: PD.forn, dnf: PD.dnf }), H = 9;
-  const rows = [[{ v: "PEDIDO · HBN I RODADA RNF/SALVADOR", s: 5 }], [{ v: "Cliente", s: 1 }, c.nome], [{ v: "CNPJ", s: 1 }, c.cnpj ? pdFmt(c.cnpj) : "rede toda (escolha o CNPJ no app ao importar)"], [{ v: "Indústria", s: 1 }, nm],
+  const rows = [[{ v: "PEDIDO · DASHBOARD HBN I", s: 5 }], [{ v: "Cliente", s: 1 }, c.nome], [{ v: "CNPJ", s: 1 }, c.cnpj ? pdFmt(c.cnpj) : "rede toda (escolha o CNPJ no app ao importar)"], [{ v: "Indústria", s: 1 }, nm],
     [{ v: "Gerado em", s: 1 }, new Date().toLocaleString("pt-BR")], ["Preencha só a coluna QUANTIDADE (em laranja) e depois importe esta planilha no app: aba Pedido › Importar planilha."], [],
     ["EAN", "Cód. Nazária", "Produto", "Categoria", "Estoque (un)", "Preço venda", "% desconto", "Preço c/ desconto", "QUANTIDADE", "Subtotal"].map(v => ({ v, s: 1 }))];
   const its = pdLista(dr, cmp, "");
@@ -1285,7 +1295,7 @@ function rxRender() { try { mtRx(); } catch (e) {}
   if (vazio) { $("rxinds").innerHTML = ""; $("rxhead").innerHTML = `<div class="empty" style="padding:28px 8px">Escolha uma rede ou uma loja acima (ou use a busca no topo) para ver o Raio X do cliente.</div>`; return; }
   const ids = L.map((l, i) => i).filter(i => RX.loja !== "" ? i === +RX.loja : (!RX.rede || L[i].rede === RX.rede) && (!RX.uf || L[i].uf === RX.uf));
   const inC = new Uint8Array(NL); ids.forEach(i => inC[i] = 1);
-  const nome = RX.loja !== "" ? titleCase(L[+RX.loja].fan) : RX.rede ? redeNome(RX.rede) + (RX.uf ? " · " + RX.uf : "") : RX.uf ? "UF " + RX.uf : "Toda a RNF";
+  const nome = RX.loja !== "" ? titleCase(L[+RX.loja].fan) : RX.rede ? redeNome(RX.rede) + (RX.uf ? " · " + RX.uf : "") : RX.uf ? "UF " + RX.uf : "Todos os clientes";
   const ufs = [...new Set(ids.map(i => L[i].uf))], cids = {}; ids.forEach(i => cids[titleCase(L[i].cid)] = (cids[titleCase(L[i].cid)] || 0) + 1);
   const cidTxt = Object.entries(cids).sort((a, b) => b[1] - a[1]).slice(0, 4).map(c => c[0]).join(", ") + (Object.keys(cids).length > 4 ? ` e mais ${Object.keys(cids).length - 4}` : "");
   const sub = RX.loja !== "" ? `${redeNome(L[+RX.loja].rede)} · CNPJ ${fmtCNPJ(L[+RX.loja].cnpj)} · ${titleCase(L[+RX.loja].raz)} · ${titleCase(L[+RX.loja].cid)}/${L[+RX.loja].uf} · gerente CD ${esc(L[+RX.loja].ger || "—")}` : `${ids.length} ${ids.length === 1 ? "loja" : "lojas"} · ${ufs.join(", ")} · ${cidTxt} · gerente CD ${esc([...new Set(ids.map(i => L[i].ger).filter(Boolean))].join(", ") || "—")}`;
@@ -1363,12 +1373,12 @@ function rxRender() { try { mtRx(); } catch (e) {}
       <div class="cols">
         <div class="col"><h4>SKUs mais fortes</h4>${top.length ? `<ol>${top.map(o => liF(o.s, `${short(o.b)} ${chip(o.b, o.a)}`, `${esc(titleCase(S[o.s].cat))} · ${tot26 ? pct(o.b / tot26) : ""} da compra da indústria${ids.length > 1 ? ` · comprado por ${o.l} de ${ids.length} lojas` : ""}`)).join("")}</ol>` : `<div class="empty">Sem compra em 2026.</div>`}</div>
         <div class="col c2"><h4 class="hx"><span>Parou ou caiu mais de 50% (${caiu.length})</span>${caiu.length ? `<button type="button" class="xexp" data-xexp="${x.f}|caiu">⬇ Exportar Excel</button>` : ""}</h4>${caiu.length ? `<ol>${caiu.slice(0, 6).map(o => liF(o.s, `${short(o.a)} → ${short(Math.max(0, o.b))} ${chip(Math.max(0, o.b), o.a)}`, `${esc(titleCase(S[o.s].cat))}${o.b <= 0 ? " · parou em 2026" : ""}`)).join("")}</ol>` : `<div class="empty">Nenhum SKU em queda forte.</div>`}</div>
-        <div class="col c3"><h4 class="hx"><span>Nunca comprou do portfólio (${x.never.length}) · ordenado pelo % de lojas RNF que compram</span>${x.never.length ? `<button type="button" class="xexp" data-xexp="${x.f}|never">⬇ Exportar Excel</button>` : ""}</h4>${x.never.length ? `<ol>${nv.map(s => liF(s, `${pct(SKUL[s] / NLG)} das lojas RNF compram`, `${esc(titleCase(S[s].cat))} · ${SKUL[s]} de ${NLG} lojas RNF compraram em 2026 · EAN ${esc(S[s].ean)}`)).join("")}</ol>${x.never.length > 8 ? `<button type="button" class="vt" data-all="${x.f}">${RX.open[x.f] ? "Mostrar menos" : `Ver todos os ${x.never.length}`}</button>` : ""}` : `<div class="empty">Já comprou todo o portfólio.</div>`}</div>
+        <div class="col c3"><h4 class="hx"><span>Nunca comprou do portfólio (${x.never.length}) · ordenado pelo % de lojas que compram</span>${x.never.length ? `<button type="button" class="xexp" data-xexp="${x.f}|never">⬇ Exportar Excel</button>` : ""}</h4>${x.never.length ? `<ol>${nv.map(s => liF(s, `${pct(SKUL[s] / NLG)} das lojas compram`, `${esc(titleCase(S[s].cat))} · ${SKUL[s]} de ${NLG} lojas compraram em 2026 · EAN ${esc(S[s].ean)}`)).join("")}</ol>${x.never.length > 8 ? `<button type="button" class="vt" data-all="${x.f}">${RX.open[x.f] ? "Mostrar menos" : `Ver todos os ${x.never.length}`}</button>` : ""}` : `<div class="empty">Já comprou todo o portfólio.</div>`}</div>
       </div></section>`;
   }).join("");
 }
 
-// ================= VIZINHANÇA (sell-in de lojas RNF próximas) =================
+// ================= VIZINHANÇA (sell-in de lojas próximas) =================
 let MMD = null, MMP = null;
 function mmLoad() {
   if (MMP) return MMP;
@@ -1475,7 +1485,7 @@ function vzRender() {
   const cityIdx = [...new Set(scope.map(i => LCI[i]).filter(c => c >= 0))];
   const cityName = new Map(scope.map(i => [LCI[i], `${titleCase(L[i].cid)}/${L[i].uf}`]));
   const nC = cityIdx.length, lugar = nC === 1 ? cityName.get(cityIdx[0]) : `${nC} cidades`;
-  const nomeC = VZ.rede ? redeNome(VZ.rede) : "Lojas RNF da cidade", nL = scope.length;
+  const nomeC = VZ.rede ? redeNome(VZ.rede) : "Lojas da cidade", nL = scope.length;
   const agg = new Map(), get = s => { let o = agg.get(s); if (!o) agg.set(s, o = { s, m: 0, r: 0, c: 0, my: 0, myEver: false, mk: 0, nz: 0, rk: 0 }); return o; };
   const cityMk = cityIdx.filter(ci => MK && MK[ci].size);
   cityMk.forEach(ci => MK[ci].forEach((v, s) => { if (skuOkV(s)) { const o = get(s); o.mk += v[0]; o.nz += v[1]; } }));
@@ -1486,14 +1496,14 @@ function vzRender() {
   cityIdx.forEach(ci => IQ[ci].forEach((u, s) => { if (skuOkV(s)) byCity.get(ci).m += u / COMP; }));
   scope.forEach(i => { const bc = byCity.get(LCI[i]); if (bc) bc.n++; LF[i].forEach(ri => { const x = F[ri]; if (!skuOkV(x[1])) return; const o = get(x[1]), u = (x[6] || 0) / COMP; o.r += u; if (cityMk.includes(LCI[i])) o.rk += u; if (bc) bc.r += u; if (x[3] > 0) o.c++; if (i === me) { o.my = u; o.myEver = true; } }); });
   const rows = [...agg.values()].filter(o => VZ.forn || o.r > 0 || o.mk > 0).sort((a, b) => b.mk - a.mk || b.r - a.r || S[a.s].nome.localeCompare(S[b.s].nome));
-  const ordem = cityMk.length ? "o mercado IQVIA" : (VZ.rede ? "o cliente" : "as lojas RNF");
+  const ordem = cityMk.length ? "o mercado IQVIA" : (VZ.rede ? "o cliente" : "as lojas");
   const lim = VZ.forn ? rows.length : VZ.n;
   const MKt = rows.reduce((s, x) => s + x.mk, 0), NZt = rows.reduce((s, x) => s + x.nz, 0);
   const RrMk = rows.reduce((s, x) => s + x.rk, 0);
   const mkPer = `jan–${ABR[MKM - 1].toLowerCase()}/26`, mkCob = cityMk.length === nC ? "" : cityMk.length ? ` · IQVIA abre ${cityMk.length} de ${nC} cidades` : "";
   const M = rows.reduce((s, x) => s + x.m, 0), Rr = rows.reduce((s, x) => s + x.r, 0), My = rows.reduce((s, x) => s + x.my, 0);
   const top50 = rows.slice(0, 50), gap = me >= 0 ? top50.filter(o => o.my <= 0).length : top50.filter(o => o.r <= 0).length;
-  const gapTxt = me >= 0 ? `a loja não comprou ${gap} em 2026` : VZ.rede ? `o cliente não comprou ${gap} em 2026` : `${gap} não foram comprados por nenhuma loja RNF em 2026`;
+  const gapTxt = me >= 0 ? `a loja não comprou ${gap} em 2026` : VZ.rede ? `o cliente não comprou ${gap} em 2026` : `${gap} não foram comprados por nenhuma loja em 2026`;
   const mkMe = me >= 0 && byCity.get(LCI[me]) ? byCity.get(LCI[me]).mk : 0;
   const kp = `<section class="kpis">${MK && cityMk.length ? k("main", `Mercado IQVIA · ${esc(lugar)}`, un(MKt) + " un", `<span>por mês, ${mkPer}, todas as farmácias${mkCob}</span>`) + k("", `Share ${esc(nomeC)} no mercado`, shr(RrMk, MKt), `<span>compra do ${VZ.rede ? "cliente" : "recorte"} ÷ mercado IQVIA nas cidades com dado (estimado)</span>`) : k("", "Mercado IQVIA", "—", `<span>a IQVIA não abre ${nC > 1 ? "essas cidades" : "esta cidade"} (vem agrupada em "Outros" da UF)</span>`)}${k("", esc(nomeC), un(Rr) + " un", `<span>compra por mês, ${per}, estimada · ${nL} ${nL > 1 ? "lojas" : "loja"}</span>`)}${me >= 0 ? k("", esc(titleCase(L[me].fan)), mkMe ? shr(My, mkMe) : un(My) + " un", mkMe ? `<span>do mercado IQVIA em ${esc(titleCase(L[me].cid))} · compra <b>${un(My)} un</b>/mês</span>` : `<span>compra por mês, ${per}, estimada</span>`) : ""}${cityMk.length ? k("", "Top 50 sem compra", String(gap), `<span>dos 50 SKUs que o mercado IQVIA mais vende ${nC > 1 ? "nessas cidades" : "na cidade"}, ${gapTxt}</span>`) : ""}</section>`;
   const cityTab = nC > 1 ? `<section class="card"><h2 class="sec disp">${esc(nomeC.toUpperCase())} POR CIDADE</h2><div class="secsub">Só as cidades onde ${VZ.rede ? "o cliente" : "o recorte"} tem loja. Unidades por mês, ${per}.</div><div class="tbox"><table><thead><tr><th>Cidade</th>${MK ? "<th>Mercado IQVIA/mês</th>" : ""}<th>${esc(nomeC)}/mês</th>${MK ? "<th>% mercado</th>" : ""}</tr></thead><tbody>${[...byCity.entries()].sort((a, b) => b[1].r - a[1].r).map(([c, o]) => `<tr><td class="nm"><b>${esc(cityName.get(c))}</b><small>${o.n} ${o.n > 1 ? "lojas" : "loja"}</small></td>${MK ? `<td><span class="v">${o.mk ? un(o.mk) + " un" : "sem dado"}</span></td>` : ""}<td><span class="v">${un(o.r)} un</span></td>${MK ? `<td><span class="v">${o.mk ? shr(o.r, o.mk) : "—"}</span></td>` : ""}</tr>`).join("")}</tbody></table></div></section>` : "";
@@ -1508,7 +1518,7 @@ function vzRender() {
       <td><span class="v">${r.r ? un(r.r) + " un" : "—"}</span>${r.r ? `<small>${MK && r.mk && r.rk ? `${shr(r.rk, r.mk)} do mercado · ` : ""}${r.c} de ${nL} ${nL > 1 ? "lojas compram" : "loja compra"}</small>` : tagC}</td>
       ${me >= 0 ? `<td><span class="v">${r.my ? un(r.my) + " un" : "—"}</span>${tag}</td>` : ""}</tr>`;
   }).join("");
-  $("vzbody").innerHTML = kp + cityTab + `<section class="card"><div class="shead"><div><h2 class="sec disp">${VZ.forn ? esc(NOMES[VZ.forn].toUpperCase()) + " · " : ""}${esc(nomeC.toUpperCase())} × MERCADO IQVIA · ${esc(lugar.toUpperCase())}</h2><div class="secsub">${VZ.forn ? `Todos os ${rows.length} SKUs do portfólio ${NOMES[VZ.forn]}, do mais vendido para o menos vendido por ${ordem}${cityMk.length ? " (sem dado IQVIA, vale a compra do cliente)" : ""}. ` : `Ordenado pelo que ${ordem} mais ${cityMk.length ? "vende (sem dado IQVIA, vale a compra do cliente)" : "compra"}. Escolha a indústria para ver todos os SKUs dela. `}Médias mensais de ${per}. Cliente e loja = unidades estimadas (R$ ÷ preço do CD), por isso o % do mercado pode passar de 100% em alguns itens.${MK ? ` Mercado IQVIA = unidades vendidas por todas as farmácias, média de ${mkPer}; a IQVIA não abre algumas cidades (agrupa em "Outros"), e nelas o mercado fica sem dado.` : ""}${VZ.vm === "mes" ? ` <b>Mês a mês:</b> em cada mês, o número grande é a compra ${me >= 0 ? "da loja" : VZ.rede ? "do cliente" : "das lojas RNF"} (un estimadas)${MK ? `; embaixo, o mercado IQVIA ${me >= 0 ? "da cidade da loja" : nC > 1 ? "nessas cidades" : "na cidade"} e a participação (Part.) no mercado, que só conta as lojas em cidades com dado IQVIA. A primeira linha soma os SKUs da lista` : ""}.` : ""}</div></div><div class="seg" id="vzvm" role="group" aria-label="Formato"><button type="button" data-vzm="med" aria-pressed="${VZ.vm !== "mes"}">Média mês</button><button type="button" data-vzm="mes" aria-pressed="${VZ.vm === "mes"}">Mês a mês</button></div></div>
+  $("vzbody").innerHTML = kp + cityTab + `<section class="card"><div class="shead"><div><h2 class="sec disp">${VZ.forn ? esc(NOMES[VZ.forn].toUpperCase()) + " · " : ""}${esc(nomeC.toUpperCase())} × MERCADO IQVIA · ${esc(lugar.toUpperCase())}</h2><div class="secsub">${VZ.forn ? `Todos os ${rows.length} SKUs do portfólio ${NOMES[VZ.forn]}, do mais vendido para o menos vendido por ${ordem}${cityMk.length ? " (sem dado IQVIA, vale a compra do cliente)" : ""}. ` : `Ordenado pelo que ${ordem} mais ${cityMk.length ? "vende (sem dado IQVIA, vale a compra do cliente)" : "compra"}. Escolha a indústria para ver todos os SKUs dela. `}Médias mensais de ${per}. Cliente e loja = unidades estimadas (R$ ÷ preço do CD), por isso o % do mercado pode passar de 100% em alguns itens.${MK ? ` Mercado IQVIA = unidades vendidas por todas as farmácias, média de ${mkPer}; a IQVIA não abre algumas cidades (agrupa em "Outros"), e nelas o mercado fica sem dado.` : ""}${VZ.vm === "mes" ? ` <b>Mês a mês:</b> em cada mês, o número grande é a compra ${me >= 0 ? "da loja" : VZ.rede ? "do cliente" : "das lojas"} (un estimadas)${MK ? `; embaixo, o mercado IQVIA ${me >= 0 ? "da cidade da loja" : nC > 1 ? "nessas cidades" : "na cidade"} e a participação (Part.) no mercado, que só conta as lojas em cidades com dado IQVIA. A primeira linha soma os SKUs da lista` : ""}.` : ""}</div></div><div class="seg" id="vzvm" role="group" aria-label="Formato"><button type="button" data-vzm="med" aria-pressed="${VZ.vm !== "mes"}">Média mês</button><button type="button" data-vzm="mes" aria-pressed="${VZ.vm === "mes"}">Mês a mês</button></div></div>
     <div class="tbox rol">${!rows.length ? `<div class="empty" style="padding:16px">Sem dados para esse filtro.</div>` : VZ.vm === "mes" ? vzMes(rows.slice(0, lim), scope, me, cityIdx, cityMk) : `<table><thead><tr>${VZTH("nome", "SKU")}${MK ? VZTH("mk", "Mercado IQVIA/mês") : ""}${VZTH("r", esc(nomeC) + "/mês" + (MK ? " · % mercado" : ""))}${me >= 0 ? VZTH("my", "Esta loja/mês") : ""}</tr></thead><tbody>${body}</tbody></table>`}</div></section>`;
   $("vzmore").innerHTML = rows.length > lim ? `<span>Mostrando ${lim} de ${rows.length}</span><button class="btn" type="button">Mostrar mais</button>` : "";
 }
@@ -1546,7 +1556,7 @@ body.ap-painel #appbar .ab-ap{display:none}
 #pinbox .keys button.x{font-size:15px;background:transparent}
 @media (prefers-color-scheme:dark){#pinbox .pb{background:#132240;color:#e9eef7}#pinbox .dots i{border-color:#e9eef7}#pinbox .dots i.on{background:#e9eef7}#pinbox .keys button{background:#1c2d4f;color:#e9eef7}#pinbox p{color:#9fb0cc}}
 </style>
-<nav id="appbar" aria-label="App Rodada RNF">
+<nav id="appbar" aria-label="Dashboard HBN I">
   <button type="button" class="ab-home" id="abhome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button>
   <div class="ab-t"><b id="abtit">Omron · Dashboard HBN I</b><small id="absub"></small></div>
   <button type="button" class="ab-ap" id="abap"></button>

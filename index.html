@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#13284a">
-<title>Dashboard HBN I</title><meta property="og:title" content="Dashboard HBN I"><meta property="og:description" content="App de consulta do time Nazária na Rodada de Negócios"><meta property="og:type" content="website"><meta property="og:image" content="https://natiholandamelo.github.io/RODADA-RNF---HBN-I/icon-hbn-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon-hbn-180.png"><link rel="icon" type="image/png" href="icon-hbn-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dashboard HBN I"><script src="app.js"></script>
+<title>Dashboard HBN I</title><meta property="og:title" content="Dashboard HBN I"><meta property="og:description" content="Dashboard HBN I · Nazária"><meta property="og:type" content="website"><meta property="og:image" content="https://natiholandamelo.github.io/RODADA-RNF---HBN-I/icon-hbn-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon-hbn-180.png"><link rel="icon" type="image/png" href="icon-hbn-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dashboard HBN I"><script src="app.js"></script>
 <style>
 :root{--navy:#13284a;--orange:#f2862a;--orange-ink:#c4560f;--bg:#f3f5f9;--card:#fff;--line:#e2e7ef;--fg:#13284a;--muted:#5d6b82;--chip:#eef1f6;--fd:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--fb:"Barlow","Segoe UI",Roboto,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#0f1f3b;--orange-ink:#ff9d4d;--bg:#0b1426;--card:#132240;--line:#22355a;--fg:#e9eef7;--muted:#9fb0cc;--chip:#1c2d4f;color-scheme:dark}}
@@ -128,7 +128,8 @@ const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return
 
 const L = IDX.lojas.map(x => ({ cnpj:x[0], rede:x[1], fan:x[2], cid:x[3], uf:x[4] }));
 const R = new Map(); L.forEach(l => { const o = R.get(l.rede) || { rede:l.rede, n:0, ufs:new Set(), cids:new Set() }; o.n++; o.ufs.add(l.uf); o.cids.add(l.cid); R.set(l.rede, o); });
-const REDES = [...R.values()].sort((a, b) => redeNome(a.rede).localeCompare(redeNome(b.rede)));
+const REDES = [...R.values()].sort((a, b) => b.n - a.n || redeNome(a.rede).localeCompare(redeNome(b.rede)));  // maiores redes primeiro (14 mil clientes)
+let NMOS = 150;
 const UFS = [...new Set(L.map(l => l.uf))].sort();
 let UF = "";
 
@@ -153,11 +154,12 @@ $("inds").innerHTML = IND.map(f => `<button type="button" class="ind" data-t="in
 $("ufs").innerHTML = [["", "Todas"]].concat(UFS.map(u => [u, u])).map(([v, t]) => `<button type="button" class="uf" data-uf="${v}" aria-pressed="${v === UF}">${t}</button>`).join("");
 function drawRedes() {
   const rs = REDES.filter(o => !UF || o.ufs.has(UF));
-  $("redes").innerHTML = rs.map(rowRede).join("");
+  $("redes").innerHTML = rs.slice(0, NMOS).map(rowRede).join("") + (rs.length > NMOS ? `<button type="button" class="uf" id="maisredes" style="margin:10px auto;display:block">Mostrar mais ${Math.min(150, rs.length - NMOS)} (de ${rs.length}) · ou use a busca acima</button>` : "");
+  const mb = $("maisredes"); if (mb) mb.onclick = () => { NMOS += 150; drawRedes(); };
   $("redesn").textContent = `${rs.length} ${rs.length > 1 ? "redes" : "rede"}${UF ? " com loja em " + UF : ""} · ${UF ? L.filter(l => l.uf === UF).length : L.length} lojas`;
   document.querySelectorAll("#ufs .uf").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.uf === UF)));
 }
-$("ufs").addEventListener("click", e => { const b = e.target.closest("button[data-uf]"); if (!b) return; UF = b.dataset.uf; drawRedes(); });
+$("ufs").addEventListener("click", e => { const b = e.target.closest("button[data-uf]"); if (!b) return; UF = b.dataset.uf; NMOS = 150; drawRedes(); });
 drawRedes();
 
 function drawRec() {
