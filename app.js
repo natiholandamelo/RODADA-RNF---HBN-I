@@ -61,6 +61,19 @@
     // sem service worker registrado: recarrega e deixa o app se instalar de novo
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
   };
+  window.__TODOSOK = () => !!(ACC && ACC.keys && ACC.keys.nati);
+  window.__TODOS = () => window.__TODOSOK() && localStorage.getItem("rnf_todos") === "1";
+  window.__GETD = getJ => {
+    if (!window.__TODOS()) return getJ("data.json");
+    const w = document.createElement("div"); w.id = "todoswait"; w.textContent = "Carregando todos os clientes Nazária (17 mil CNPJs)…";
+    w.style.cssText = "position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:80;background:#13284a;color:#fff;padding:14px 20px;border-radius:12px;font:600 15px 'Barlow','Segoe UI',Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)";
+    (document.body || document.documentElement).appendChild(w);
+    return window.__GETJ("../dados/nati/todos.json.bin").then(d => {
+      const c = d.fc, n = c.l.length, f = new Array(n); let l = 0, s = 0;
+      for (let i = 0; i < n; i++) { const dl = c.l[i]; if (dl) { l += dl; s = 0; } s += c.s[i]; f[i] = [l, s, c.a[i], c.b[i], c.n[i], c.t[i], c.u[i]]; }
+      delete d.fc; d.f = f; d.todos = 1; w.remove(); return d;
+    }).catch(e => { w.textContent = "Não consegui abrir todos os clientes. Toque no botão laranja para voltar à Rodada."; throw e; });
+  };
   document.addEventListener("DOMContentLoaded", () => {
     // botão amarelo fixo no canto superior direito de todas as telas
     const b = document.createElement("button"); b.type = "button"; b.id = "upapp"; b.setAttribute("aria-label", "Atualizar app");
@@ -77,6 +90,14 @@
       document.body.appendChild(q);
     };
     window.__PEDBTN();
+    // só a senha da Nati: alterna entre os clientes da Rodada e todos os clientes Nazária (pedido da Nati, 13/12)
+    if (window.__TODOSOK() && /\/(cliente|painel)\.html$/.test(location.pathname)) {
+      const t = document.createElement("button"); t.type = "button"; t.id = "todosbtn"; const on = window.__TODOS();
+      t.innerHTML = on ? "👥 Todos os clientes <small style='font-weight:600;opacity:.8'>· voltar p/ Rodada</small>" : "👥 Só Rodada <small style='font-weight:600;opacity:.75'>· ver todos os clientes</small>";
+      t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 100px);right:8px;z-index:70;background:" + (on ? "#f2862a;color:#fff" : "#ffffff;color:#13284a") + ";border:2px solid #13284a;border-radius:999px;padding:8px 14px;font:700 14px/1 'Barlow','Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer";
+      t.addEventListener("click", () => { if (on) localStorage.removeItem("rnf_todos"); else localStorage.setItem("rnf_todos", "1"); location.hash = ""; location.reload(); });
+      document.body.appendChild(t);
+    }
   });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     const base = location.pathname.includes("/v/") ? "../" : "./";

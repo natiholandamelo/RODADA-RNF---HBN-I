@@ -335,8 +335,8 @@ function filtraRede(d, rede, glob) {
   return Object.assign({}, d, { lojas: keep.map(i => d.lojas[i]), f: d.f.filter(r => nmap.has(r[0])).map(r => [nmap.get(r[0])].concat(r.slice(1))), m: rk(d.m), mu: rk(d.mu), iq: (d.iq || []).filter(r => cids.has(r[0])), glob });
 }
 function loadData() {
-  if (!MODO || MIND) return getJ("data.json").then(d => { if (MIND) return getJ("glob.json").then(g => { d.glob = g; return d; }); return d; });
-  return Promise.all([getJ("data.json"), getJ("glob.json")]).then(([d, g]) => {
+  if (!MODO || MIND) return window.__GETD(getJ).then(d => { if (MIND) return getJ("glob.json").then(g => { d.glob = g; return d; }); return d; });
+  return Promise.all([window.__GETD(getJ), getJ("glob.json")]).then(([d, g]) => {
     const redes = [...new Set(d.lojas.map(l => l[1]))].sort();
     if (!MREDE || !redes.includes(MREDE)) { picker(d, redes); return null; }
     return filtraRede(d, MREDE, g);
@@ -400,7 +400,7 @@ function boot() {
   document.addEventListener("click", e => { const b = e.target.closest("button[data-more]"); if (!b) return; ST[b.dataset.more] += 100; update(); });
   { const g = {}; L.forEach(l => { const o = g[l.uf] || (g[l.uf] = { n:0, r:new Set(), g:new Set() }); o.n++; o.r.add(l.rede); if (l.ger) o.g.add(l.ger); });
     const ufs = Object.keys(g).sort((a, b) => g[b].n - g[a].n);
-    $("ufres").innerHTML = `<h2>${MREDE ? "Lojas por UF" : "Clientes da rodada por UF"}</h2><div class="sub">${NL} lojas${MREDE ? "" : ` de ${REDES.length} redes`} em ${ufs.length} UFs · clique numa UF para filtrar</div><div class="ufgrid">${ufs.map(u => `<button type="button" class="ufc" data-uf="${esc(u)}" aria-pressed="false"><b>${esc(u)}</b><span><span class="n">${g[u].n}</span> lojas · ${pct(g[u].n / NL)}</span><span>${g[u].r.size} ${g[u].r.size === 1 ? "rede" : "redes"}</span><span>Gerente CD: ${esc([...g[u].g].join(", ") || "—")}</span></button>`).join("")}</div>`;
+    $("ufres").innerHTML = `<h2>${MREDE ? "Lojas por UF" : (D.todos ? "Todos os clientes Nazária por UF" : "Clientes da rodada por UF")}</h2><div class="sub">${NL} lojas${MREDE ? "" : ` de ${REDES.length} redes`} em ${ufs.length} UFs · clique numa UF para filtrar</div><div class="ufgrid">${ufs.map(u => `<button type="button" class="ufc" data-uf="${esc(u)}" aria-pressed="false"><b>${esc(u)}</b><span><span class="n">${g[u].n}</span> lojas · ${pct(g[u].n / NL)}</span><span>${g[u].r.size} ${g[u].r.size === 1 ? "rede" : "redes"}</span><span>Gerente CD: ${esc([...g[u].g].join(", ") || "—")}</span></button>`).join("")}</div>`;
     $("ufres").addEventListener("click", e => { const b = e.target.closest("button[data-uf]"); if (!b) return; ST.uf = ST.uf === b.dataset.uf ? "" : b.dataset.uf; resetDown("uf"); if (ST.uf) setG("rede"); update(); });
   }
   $("hun").addEventListener("click", e => { const b = e.target.closest("button[data-u]"); if (!b) return; ST.uu = b.dataset.u === "1"; document.querySelectorAll("#uun button, #gun button, #hun button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.u === b.dataset.u))); update(); });
