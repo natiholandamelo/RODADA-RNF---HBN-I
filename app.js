@@ -62,7 +62,7 @@
     const u = new URL(location.href); u.searchParams.set("v", Date.now()); location.replace(u.toString());
   };
   window.__TODOSOK = () => !!(ACC && ACC.keys && ACC.keys.nati);
-  window.__TODOS = () => window.__TODOSOK() && localStorage.getItem("rnf_todos") === "1";
+  window.__TODOS = () => window.__TODOSOK() && localStorage.getItem("rnf_todos") !== "0";  // padrão: todos (pedido da Nati, 14/12)
   window.__GETD = getJ => {
     if (!window.__TODOS()) return getJ("data.json");
     const w = document.createElement("div"); w.id = "todoswait"; w.textContent = "Carregando todos os clientes Nazária (17 mil CNPJs)…";
@@ -95,13 +95,7 @@
       const t = document.createElement("button"); t.type = "button"; t.id = "todosbtn"; const on = window.__TODOS();
       t.innerHTML = on ? "👥 Todos os clientes <small style='font-weight:600;opacity:.8'>· voltar p/ Rodada</small>" : "👥 Só Rodada <small style='font-weight:600;opacity:.75'>· ver todos os clientes</small>";
       t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 100px);right:8px;z-index:70;background:" + (on ? "#f2862a;color:#fff" : "#ffffff;color:#13284a") + ";border:2px solid #13284a;border-radius:999px;padding:8px 14px;font:700 14px/1 'Barlow','Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer";
-      t.addEventListener("click", () => { if (on) localStorage.removeItem("rnf_todos"); else localStorage.setItem("rnf_todos", "1"); location.hash = ""; location.reload(); });
-      document.body.appendChild(t);
-    } else if (window.__TODOSOK() && !location.pathname.includes("/v/")) {
-      // tela inicial: atalho direto para todos os clientes (abre o painel já no modo Todos)
-      const t = document.createElement("button"); t.type = "button"; t.id = "todosbtn"; t.textContent = "👥 Todos os clientes Nazária";
-      t.style.cssText = "position:fixed;top:calc(env(safe-area-inset-top,0px) + 100px);right:8px;z-index:70;background:#f2862a;color:#fff;border:2px solid #13284a;border-radius:999px;padding:8px 14px;font:700 14px/1 'Barlow','Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;gap:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer";
-      t.addEventListener("click", () => { localStorage.setItem("rnf_todos", "1"); location.href = "v/painel.html"; });
+      t.addEventListener("click", () => { localStorage.setItem("rnf_todos", on ? "0" : "1"); location.hash = ""; location.reload(); });
       document.body.appendChild(t);
     }
   });
