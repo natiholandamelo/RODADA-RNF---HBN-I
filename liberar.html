@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Liberar nova senha · Dashboard HBN I</title>
+<style>
+body{margin:0;background:#f3f5f9;color:#13284a;font:16px/1.45 "Barlow","Segoe UI",Arial,sans-serif}
+header{background:#13284a;color:#fff;border-bottom:5px solid #f2862a;padding:18px 20px}
+h1{margin:0;font-size:24px}
+main{max-width:560px;margin:0 auto;padding:20px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input[type=text],input[type=password],input[type=date]{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:2px solid #c9d1de;border-radius:10px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:16px}
+.ck input{width:20px;height:20px;margin-top:2px}
+button{margin-top:22px;width:100%;font:700 17px inherit;background:#f2862a;color:#13284a;border:0;border-radius:10px;padding:14px;cursor:pointer}
+#msg{margin-top:16px;font-weight:600}
+small{color:#5d6b82}
+</style></head><body>
+<header><h1>Liberar nova senha</h1><small style="color:#c9d1de">Uso da administradora do app. Tudo é feito neste aparelho: nenhuma senha sai daqui.</small></header>
+<main>
+<form id="f">
+<label for="adm">Sua senha pessoal (administradora)</label>
+<input id="adm" type="password" autocomplete="current-password" required>
+<label for="nova">Nova senha a liberar</label>
+<input id="nova" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+<label for="quem">Para quem é (aparece nos pedidos)</label>
+<input id="quem" type="text" value="Inteligência de Mercado" required>
+<label for="ate">Vale até (inclusive)</label>
+<input id="ate" type="date" value="2026-12-31" required>
+<label class="ck"><input id="todos" type="checkbox" checked><span>Incluir a visão "Todos os clientes Nazária" e a divisão do desconto Nazária × indústria</span></label>
+<button type="submit">Gerar arquivo da nova senha</button>
+</form>
+<p id="msg" role="status"></p>
+<p><small>O arquivo gerado tem o nome da nova senha cifrado e só abre com ela. Envie o arquivo para o Claude publicar no app.</small></p>
+</main>
+<script>
+(() => {
+  const SALT = Uint8Array.from(atob("tyrQ45sZdj7Il98UaCRI+A=="), c => c.charCodeAt(0)), ITER = 250000;
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  const derive = async pw => {
+    const bk = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const raw = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: SALT, iterations: ITER }, bk, 256);
+    return { raw, nm: hex(await crypto.subtle.digest("SHA-256", raw)).slice(0, 24) };
+  };
+  const key = (raw, use) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, [use]);
+  const abrir = async pw => {
+    const d = await derive(pw);
+    const r = await fetch("dados/acc/" + d.nm + ".bin", { cache: "no-store" });
+    if (!r.ok) throw new Error("x");
+    const buf = await r.arrayBuffer();
+    const pl = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, await key(d.raw, "decrypt"), buf.slice(12));
+    return JSON.parse(await new Response(new Blob([pl]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  };
+  const m = document.getElementById("msg");
+  document.getElementById("f").addEventListener("submit", async e => {
+    e.preventDefault(); m.textContent = "Conferindo a sua senha…";
+    const adm = document.getElementById("adm").value.trim();
+    let acc = null;
+    try { acc = await abrir(adm); } catch (err) { try { if (adm !== adm.toLowerCase()) acc = await abrir(adm.toLowerCase()); } catch (e2) {} }
+    if (!acc || !acc.perm) { m.textContent = "Senha de administradora não confere."; return; }
+    try {
+      const nova = document.getElementById("nova").value.trim().toLowerCase();
+      if (nova.length < 8) { m.textContent = "A nova senha precisa ter pelo menos 8 caracteres."; return; }
+      const [y, mo, d] = document.getElementById("ate").value.split("-").map(Number);
+      const exp = Date.UTC(y, mo - 1, d, 23 + 3, 59, 59); // 23:59:59 horário de Brasília
+      const keys = {};
+      for (const k of Object.keys(acc.keys || {})) if (k !== "nati" || document.getElementById("todos").checked) keys[k] = acc.keys[k];
+      const novo = { quem: document.getElementById("quem").value.trim(), role: "time", keys, exp };
+      m.textContent = "Gerando o arquivo…";
+      const n = await derive(nova);
+      const gz = await new Response(new Blob([JSON.stringify(novo)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(n.raw, "encrypt"), gz);
+      const out = new Uint8Array(12 + ct.byteLength); out.set(iv, 0); out.set(new Uint8Array(ct), 12);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], { type: "application/octet-stream" }));
+      a.download = n.nm + ".bin"; document.body.appendChild(a); a.click(); a.remove();
+      m.textContent = "Pronto: o arquivo " + n.nm + ".bin foi baixado. Envie esse arquivo para o Claude publicar no app.";
+    } catch (err) { m.textContent = "Não consegui gerar o arquivo neste navegador. Tente pelo Chrome ou Edge no computador."; }
+  });
+})();
+</script>
+</body></html>
